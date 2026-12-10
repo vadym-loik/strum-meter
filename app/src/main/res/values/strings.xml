@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Strum Meter</string>
+    <string name="waiting_for_data">Reading the battery…</string>
+    <string name="power">Power</string>
+    <string name="power_last_minute">Power, last minute</string>
+    <string name="current">Current</string>
+    <string name="voltage">Voltage</string>
+    <string name="temperature">Temperature</string>
+    <string name="level">Level</string>
+
+    <string name="status_charging">Charging</string>
+    <string name="status_discharging">Discharging</string>
+    <string name="status_full">Full</string>
+    <string name="status_not_charging">Not charging</string>
+    <string name="status_unknown">Unknown</string>
+
+    <string name="source_ac">Charger</string>
+    <string name="source_usb">USB</string>
+    <string name="source_wireless">Wireless</string>
+    <string name="source_dock">Dock</string>
+    <string name="source_none">Battery</string>
+    <string name="language">Language</string>
+    <string name="system_default">System default</string>
+    <string name="close">Close</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="waiting_for_data">Читаю дані батареї…</string>
+    <string name="power">Потужність</string>
+    <string name="power_last_minute">Потужність, остання хвилина</string>
+    <string name="current">Струм</string>
+    <string name="voltage">Напруга</string>
+    <string name="temperature">Температура</string>
+    <string name="level">Заряд</string>
+
+    <string name="status_charging">Заряджається</string>
+    <string name="status_discharging">Розряджається</string>
+    <string name="status_full">Заряджено</string>
+    <string name="status_not_charging">Не заряджається</string>
+    <string name="status_unknown">Невідомо</string>
+
+    <string name="source_ac">Зарядний пристрій</string>
+    <string name="source_usb">USB</string>
+    <string name="source_wireless">Бездротова</string>
+    <string name="source_dock">Док-станція</string>
+    <string name="source_none">Батарея</string>
+    <string name="language">Мова</string>
+    <string name="system_default">Як у системі</string>
+    <string name="close">Закрити</string>
+</resources>

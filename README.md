@@ -1,0 +1,126 @@
+# Strum Meter
+
+**Strum Meter** is an Android app that shows how your phone charges, in real time.
+
+"Струм" (*strum*) is the Ukrainian word for "electric current". The app uses a neon style on a dark background. The neon colors come from the flag of the app language.
+
+## Features
+
+- **Live power:** a neon gauge shows the charging power in watts.
+- **Live data:** current (mA), voltage (V), temperature (°C), and battery level (%).
+- **Charging state:** charging, discharging, full, or not charging.
+- **Power source:** charger, USB, wireless, or dock.
+- **Live graph:** the charging power for the last minute.
+- **Languages:** English, Ukrainian, and French. The user can select the language in the app, or follow the phone language.
+- **Flag themes:** the colors change with the language:
+
+  | Language | Flag | Colors |
+  |---|---|---|
+  | Українська | 🇺🇦 Ukraine | blue, yellow |
+  | Français | 🇫🇷 France | blue, white, red |
+  | English (and all other languages) | 🇬🇧 United Kingdom | red, white, blue |
+
+### Planned
+
+- Charge history and session replay
+- Battery health and capacity
+- Time to 80 % and 100 %
+- Battery level alerts
+- Home screen widgets
+- Always-on charging screen
+
+## Requirements
+
+- Android 8.0 (API 26) or later on the phone
+- JDK 17
+- Android SDK with platform 37
+
+## Build
+
+The project uses [mise](https://mise.jdx.dev/) to select Java 17 and to set `ANDROID_HOME`. See `mise.toml`.
+
+```bash
+mise trust
+mise x -- ./gradlew assembleDebug
+```
+
+The APK is in `app/build/outputs/apk/debug/app-debug.apk`.
+
+If you do not use mise, set `JAVA_HOME` to a JDK 17. Then put the SDK path in `local.properties`:
+
+```properties
+sdk.dir=/path/to/Android/Sdk
+```
+
+### Install on a phone
+
+Turn on USB debugging on the phone and connect it. Then run:
+
+```bash
+mise x -- ./gradlew installDebug
+```
+
+### Tests and checks
+
+```bash
+mise x -- ./gradlew testDebugUnitTest   # unit tests
+mise x -- ./gradlew lintDebug           # Android lint
+```
+
+## Tech stack
+
+- Kotlin
+- Jetpack Compose with Material 3
+- AndroidX Lifecycle (ViewModel, StateFlow)
+- AndroidX AppCompat (in-app language on Android 8–12)
+
+## Project structure
+
+```
+app/src/main/java/com/vloik/strummeter/
+├── MainActivity.kt                  Entry point. Connects the screen, the ViewModel, and the language dialog.
+├── data/                            Reads the battery.
+│   ├── BatteryReading.kt            One snapshot of the battery state.
+│   ├── BatteryMath.kt               Fixes the unit and the sign of the current.
+│   ├── BatteryRepository.kt         Interface for the battery data.
+│   └── AndroidBatteryRepository.kt  Android implementation, one reading per second.
+├── language/                        In-app language selection.
+│   ├── AppLanguage.kt               Available languages. Reads and applies the choice.
+│   └── LanguageDialog.kt            The language dialog.
+└── ui/
+    ├── theme/
+    │   ├── FlagTheme.kt             Flag colors, and the flag for each language.
+    │   └── Theme.kt                 Common colors. Applies the flag theme to Material.
+    └── meter/                       The main screen.
+        ├── MeterViewModel.kt        Keeps the latest reading and the graph history.
+        ├── MeterScreen.kt           Screen layout.
+        ├── NeonGauge.kt             Round neon gauge.
+        └── LiveGraph.kt             Neon line graph.
+```
+
+The app has three layers:
+
+1. **Data** (`data/`) reads Android battery values and converts them.
+2. **ViewModel** (`MeterViewModel`) turns the readings into the screen state.
+3. **UI** (`ui/`) only draws the state.
+
+## About the battery data
+
+Android must report the current in microamps, with a positive value when the phone charges. Many phones do not follow this rule:
+
+- Some phones report milliamps.
+- Some phones flip the sign.
+
+`BatteryMath.kt` corrects both problems. The values are estimates from the phone sensors. Use them to compare chargers and cables, not as laboratory measurements.
+
+## Add a language
+
+1. Create `app/src/main/res/values-xx/strings.xml`, where `xx` is the language code. Translate all strings from `values/strings.xml`.
+2. Add the language to the `AppLanguage` enum in `language/AppLanguage.kt`.
+3. Add a flag to `FlagTheme`, and connect it to the language in `flagThemeFor()` in `ui/theme/FlagTheme.kt`.
+
+The build makes the Android 13+ language list automatically from the `values-xx` folders.
+
+## Inspiration
+
+The features are inspired by [AmpereFlow](https://play.google.com/store/apps/details?id=com.androxus.batterymeter). Strum Meter is an independent project with its own design and code.

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="waiting_for_data">Lecture de la batterie…</string>
+    <string name="power">Puissance</string>
+    <string name="power_last_minute">Puissance, dernière minute</string>
+    <string name="current">Courant</string>
+    <string name="voltage">Tension</string>
+    <string name="temperature">Température</string>
+    <string name="level">Niveau</string>
+
+    <string name="status_charging">En charge</string>
+    <string name="status_discharging">Décharge</string>
+    <string name="status_full">Chargée</string>
+    <string name="status_not_charging">Pas en charge</string>
+    <string name="status_unknown">Inconnu</string>
+
+    <string name="source_ac">Chargeur</string>
+    <string name="source_usb">USB</string>
+    <string name="source_wireless">Sans fil</string>
+    <string name="source_dock">Station d\'accueil</string>
+    <string name="source_none">Batterie</string>
+    <string name="language">Langue</string>
+    <string name="system_default">Langue du système</string>
+    <string name="close">Fermer</string>
+</resources>

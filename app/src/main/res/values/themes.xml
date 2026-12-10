@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppCompatActivity needs an AppCompat theme. The dark window stops a white flash at start. -->
+    <style name="Theme.StrumMeter" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/night_background</item>
+    </style>
+</resources>
