@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,45 +48,112 @@ private const val GAUGE_MAX_WATTS = 100f
 
 private val CardShape = RoundedCornerShape(20.dp)
 
+/** Height of the graph card in the one-column layout. */
+private val GraphCardHeight = 200.dp
+
+/**
+ * The main screen. A tall screen shows one column that scrolls.
+ * A wide screen (landscape) shows two columns that fit the screen without scrolling.
+ */
 @Composable
 fun MeterScreen(
     state: MeterUiState,
     onLanguageClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(NightBackground)
-            .safeDrawingPadding()
+            .safeDrawingPadding(),
+    ) {
+        val reading = state.latest
+        when {
+            reading == null -> WaitingLayout(onLanguageClick)
+            maxWidth > maxHeight -> TwoColumnLayout(reading, state.powerHistory, onLanguageClick)
+            else -> OneColumnLayout(reading, state.powerHistory, onLanguageClick)
+        }
+    }
+}
+
+@Composable
+private fun WaitingLayout(onLanguageClick: () -> Unit) {
+    Column(
+        modifier = Modifier.padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Header(onLanguageClick)
+        Text(stringResource(R.string.waiting_for_data), color = TextMuted)
+    }
+}
+
+@Composable
+private fun OneColumnLayout(reading: BatteryReading, powerHistory: List<Float>, onLanguageClick: () -> Unit) {
+    Column(
+        modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Header(onLanguageClick)
-        val reading = state.latest
-        if (reading == null) {
-            Text(stringResource(R.string.waiting_for_data), color = TextMuted)
-            return@Column
-        }
         StatusChip(reading.status, reading.source)
-        NeonGauge(
-            value = reading.powerW,
-            maxValue = GAUGE_MAX_WATTS,
-            label = stringResource(R.string.power),
-            unit = "W",
-            modifier = Modifier.fillMaxWidth(0.85f),
-        )
+        PowerGauge(reading, Modifier.fillMaxWidth(0.85f))
         StatGrid(reading)
-        NeonCard {
-            Text(stringResource(R.string.power_last_minute), color = TextMuted, style = MaterialTheme.typography.labelMedium)
-            LiveGraph(
-                values = state.powerHistory,
-                capacity = HISTORY_SIZE,
-                modifier = Modifier.fillMaxWidth().height(140.dp).padding(top = 12.dp),
-            )
+        PowerGraphCard(powerHistory, Modifier.height(GraphCardHeight))
+    }
+}
+
+@Composable
+private fun TwoColumnLayout(reading: BatteryReading, powerHistory: List<Float>, onLanguageClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Header(onLanguageClick)
+            StatusChip(reading.status, reading.source)
+            // The gauge is square. The box lets it use the free width or height, whichever is smaller.
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                PowerGauge(reading)
+            }
         }
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            StatGrid(reading)
+            PowerGraphCard(powerHistory, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun PowerGauge(reading: BatteryReading, modifier: Modifier = Modifier) {
+    NeonGauge(
+        value = reading.powerW,
+        maxValue = GAUGE_MAX_WATTS,
+        label = stringResource(R.string.power),
+        unit = "W",
+        modifier = modifier,
+    )
+}
+
+/** The graph fills the card, so [modifier] must give the card a height. */
+@Composable
+private fun PowerGraphCard(powerHistory: List<Float>, modifier: Modifier) {
+    NeonCard(modifier = modifier) {
+        Text(stringResource(R.string.power_last_minute), color = TextMuted, style = MaterialTheme.typography.labelMedium)
+        LiveGraph(
+            values = powerHistory,
+            capacity = HISTORY_SIZE,
+            modifier = Modifier.fillMaxSize().padding(top = 12.dp),
+        )
     }
 }
 
@@ -204,6 +273,10 @@ private fun MeterScreenFrancePreview() = MeterScreenPreview(FlagTheme.FRANCE)
 @Preview(name = "United Kingdom")
 @Composable
 private fun MeterScreenUkPreview() = MeterScreenPreview(FlagTheme.UNITED_KINGDOM)
+
+@Preview(name = "Landscape", widthDp = 915, heightDp = 412)
+@Composable
+private fun MeterScreenLandscapePreview() = MeterScreenPreview(FlagTheme.UKRAINE)
 
 @Composable
 private fun MeterScreenPreview(flag: FlagTheme) {
