@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +34,7 @@ import com.vloik.strummeter.data.HealthStatus
 import com.vloik.strummeter.data.MIN_LEVEL_FOR_CAPACITY
 import com.vloik.strummeter.ui.components.NO_VALUE
 import com.vloik.strummeter.ui.components.NeonCard
+import com.vloik.strummeter.ui.components.ScreenHeader
 import com.vloik.strummeter.ui.components.StatCard
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.NightBackground
@@ -62,7 +60,7 @@ fun HealthScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        HealthHeader(onBack)
+        ScreenHeader(stringResource(R.string.battery_health), onBack)
         val health = state.health
         if (health == null) {
             Text(stringResource(R.string.waiting_for_data), color = TextMuted)
@@ -79,26 +77,6 @@ fun HealthScreen(
                 onSaveDesignCapacity(it)
             },
             onDismiss = { showDialog = false },
-        )
-    }
-}
-
-@Composable
-private fun HealthHeader(onBack: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) {
-            Icon(
-                painter = painterResource(R.drawable.ic_back),
-                contentDescription = stringResource(R.string.back),
-                tint = StrumTheme.flag.primary,
-            )
-        }
-        Text(
-            text = stringResource(R.string.battery_health),
-            color = StrumTheme.flag.accent,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 8.dp),
         )
     }
 }

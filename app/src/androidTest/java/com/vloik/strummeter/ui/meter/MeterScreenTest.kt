@@ -19,7 +19,7 @@ import com.vloik.strummeter.data.PowerSource
 import com.vloik.strummeter.ui.components.NO_VALUE
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.StrumTheme
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,10 +50,10 @@ class MeterScreenTest {
         timestampMs = 0,
     )
 
-    private fun showScreen(state: MeterUiState, onLanguageClick: () -> Unit = {}) {
+    private fun showScreen(state: MeterUiState, onMenuItemClick: (MeterMenuItem) -> Unit = {}) {
         composeRule.setContent {
             StrumTheme(FlagTheme.UKRAINE) {
-                MeterScreen(state, onLanguageClick, onHealthClick = {})
+                MeterScreen(state, onMenuItemClick)
             }
         }
     }
@@ -117,12 +117,15 @@ class MeterScreenTest {
     }
 
     @Test
-    fun languageButtonCallsTheCallback() {
-        var clicked = false
-        showScreen(MeterUiState(latest = reading()), onLanguageClick = { clicked = true })
+    fun eachMenuItemCallsTheCallback() {
+        val clicked = mutableListOf<MeterMenuItem>()
+        showScreen(MeterUiState(latest = reading()), onMenuItemClick = { clicked += it })
 
-        composeRule.onNodeWithContentDescription(string(R.string.language)).performClick()
+        MeterMenuItem.entries.forEach { item ->
+            composeRule.onNodeWithContentDescription(string(R.string.more_options)).performClick()
+            composeRule.onNodeWithText(string(item.label)).performClick()
+        }
 
-        assertTrue(clicked)
+        assertEquals(MeterMenuItem.entries, clicked)
     }
 }

@@ -17,15 +17,12 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,11 +54,10 @@ private val GraphCardHeight = 200.dp
 @Composable
 fun MeterScreen(
     state: MeterUiState,
-    onLanguageClick: () -> Unit,
-    onHealthClick: () -> Unit,
+    onMenuItemClick: (MeterMenuItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val header = @Composable { Header(onLanguageClick, onHealthClick) }
+    val header = @Composable { Header(onMenuItemClick) }
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -203,23 +199,10 @@ private fun PowerGraphCard(powerHistory: List<Float>, modifier: Modifier) {
 }
 
 @Composable
-private fun Header(onLanguageClick: () -> Unit, onHealthClick: () -> Unit) {
+private fun Header(onMenuItemClick: (MeterMenuItem) -> Unit) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        IconButton(onClick = onHealthClick, modifier = Modifier.align(Alignment.CenterStart)) {
-            Icon(
-                painter = painterResource(R.drawable.ic_battery_health),
-                contentDescription = stringResource(R.string.battery_health),
-                tint = StrumTheme.flag.primary,
-            )
-        }
         Title()
-        IconButton(onClick = onLanguageClick, modifier = Modifier.align(Alignment.CenterEnd)) {
-            Icon(
-                painter = painterResource(R.drawable.ic_language),
-                contentDescription = stringResource(R.string.language),
-                tint = StrumTheme.flag.primary,
-            )
-        }
+        MeterMenu(onMenuItemClick, Modifier.align(Alignment.CenterEnd))
     }
 }
 
@@ -322,8 +305,7 @@ private fun MeterScreenPreview(flag: FlagTheme) {
                 powerHistory = List(40) { 10f + (it % 7) },
                 chargeTimes = ChargeTimes(toEightyPercent = 12.minutes, toFull = 47.minutes),
             ),
-            onLanguageClick = {},
-            onHealthClick = {},
+            onMenuItemClick = {},
         )
     }
 }

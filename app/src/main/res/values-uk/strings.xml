@@ -47,4 +47,19 @@
     <string name="design_capacity_hint">Знайдіть її в характеристиках телефону. Залиште поле порожнім, щоб видалити значення.</string>
     <string name="design_capacity_error">Введіть число від %1$d до %2$d.</string>
     <string name="capacity_note">Ємність — це оцінка за лічильником заряду. Вона з\'являється, коли рівень заряду %1$d %% або більше. Здоров\'я — це оцінена ємність, поділена на номінальну.</string>
+
+    <!-- Alerts -->
+    <string name="more_options">Інші дії</string>
+    <string name="alerts">Сповіщення</string>
+    <string name="alerts_channel">Сповіщення батареї</string>
+    <string name="alert_level_title">Батарея заряджена на %1$d %%</string>
+    <string name="alert_level_text">Можна від\'єднати зарядний пристрій.</string>
+    <string name="alert_hot_title">Батарея гаряча: %1$s</string>
+    <string name="alert_hot_text">Зніміть чохол або використайте повільніший зарядний пристрій.</string>
+    <string name="alerts_enable">Сповіщення під час заряджання</string>
+    <string name="alert_level_setting">Сповістити на %1$d %%</string>
+    <string name="alert_temperature_setting">Сповістити від %1$d °C</string>
+    <string name="alerts_note">Застосунок перевіряє батарею, тільки коли телефон заряджається. Сповіщення може прийти на 1–2 хвилини пізніше.</string>
+    <string name="notifications_off">Сповіщення для Strum Meter вимкнено. Увімкніть їх у налаштуваннях системи, щоб отримувати сповіщення.</string>
+    <string name="open_settings">Відкрити налаштування</string>
 </resources>

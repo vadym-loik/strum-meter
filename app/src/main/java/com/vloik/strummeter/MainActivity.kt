@@ -14,18 +14,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.vloik.strummeter.alerts.WorkManagerAlertScheduler
 import com.vloik.strummeter.data.AndroidBatteryRepository
+import com.vloik.strummeter.data.DataStoreAlertRepository
 import com.vloik.strummeter.data.DataStoreDesignCapacityRepository
 import com.vloik.strummeter.language.LanguageDialog
 import com.vloik.strummeter.language.applyAppLanguage
 import com.vloik.strummeter.language.currentAppLanguage
+import com.vloik.strummeter.ui.alerts.AlertsRoute
+import com.vloik.strummeter.ui.alerts.AlertsViewModel
 import com.vloik.strummeter.ui.health.HealthScreen
 import com.vloik.strummeter.ui.health.HealthViewModel
+import com.vloik.strummeter.ui.meter.MeterMenuItem
 import com.vloik.strummeter.ui.meter.MeterScreen
 import com.vloik.strummeter.ui.meter.MeterViewModel
 import com.vloik.strummeter.ui.theme.StrumTheme
 
-private enum class Screen { METER, HEALTH }
+private enum class Screen { METER, HEALTH, ALERTS }
 
 // AppCompatActivity, not ComponentActivity: AppCompat applies the in-app language on Android 8-12.
 class MainActivity : AppCompatActivity() {
@@ -36,6 +41,9 @@ class MainActivity : AppCompatActivity() {
         val factory = viewModelFactory {
             initializer { MeterViewModel(batteryRepository) }
             initializer { HealthViewModel(batteryRepository, DataStoreDesignCapacityRepository(applicationContext)) }
+            initializer {
+                AlertsViewModel(DataStoreAlertRepository(applicationContext), WorkManagerAlertScheduler(applicationContext))
+            }
         }
         setContent {
             StrumTheme {
@@ -49,8 +57,13 @@ class MainActivity : AppCompatActivity() {
                         var showLanguageDialog by remember { mutableStateOf(false) }
                         MeterScreen(
                             state = meterState,
-                            onLanguageClick = { showLanguageDialog = true },
-                            onHealthClick = { screen = Screen.HEALTH },
+                            onMenuItemClick = { item ->
+                                when (item) {
+                                    MeterMenuItem.HEALTH -> screen = Screen.HEALTH
+                                    MeterMenuItem.ALERTS -> screen = Screen.ALERTS
+                                    MeterMenuItem.LANGUAGE -> showLanguageDialog = true
+                                }
+                            },
                         )
                         if (showLanguageDialog) {
                             LanguageDialog(
@@ -73,6 +86,12 @@ class MainActivity : AppCompatActivity() {
                             onBack = { screen = Screen.METER },
                             onSaveDesignCapacity = healthViewModel::saveDesignCapacity,
                         )
+                    }
+
+                    Screen.ALERTS -> {
+                        val alertsViewModel: AlertsViewModel = viewModel(factory = factory)
+                        BackHandler { screen = Screen.METER }
+                        AlertsRoute(alertsViewModel, onBack = { screen = Screen.METER })
                     }
                 }
             }

@@ -13,6 +13,7 @@
 - **Live graph:** the charging power for the last minute.
 - **Time to 80 % and 100 %:** estimates while the phone charges.
 - **Battery health:** a separate screen with the health status, the estimated capacity, the charge cycles (Android 14+), and the technology. The user can type the design capacity from the phone specifications. Then the app shows the health in percent.
+- **Alerts:** a notification when the battery reaches a level (50–100 %, default 80 %), and when the battery gets hot while it charges (35–50 °C, default 40 °C). The app checks the battery in the background, also when it is closed.
 - **Languages:** English, Ukrainian, and French. The user can select the language in the app, or follow the phone language.
 - **Flag themes:** the colors change with the language:
 
@@ -25,7 +26,6 @@
 ### Planned
 
 - Charge history and session replay
-- Battery level alerts
 - Home screen widgets
 - Always-on charging screen
 
@@ -82,6 +82,11 @@ The UI tests need a running emulator or a connected phone. They change the app l
 ```
 app/src/main/java/com/vloik/strummeter/
 ├── MainActivity.kt                  Entry point. Connects the screens, the ViewModels, and the language dialog.
+├── alerts/                          Background battery checks while the phone charges.
+│   ├── AlertRules.kt                Decides which alerts to send, and when to check again.
+│   ├── AlertScheduler.kt            Plans the checks with WorkManager.
+│   ├── BatteryAlertWorker.kt        One check: reads the battery, sends the alerts, plans the next check.
+│   └── AlertNotifier.kt             Shows the notifications.
 ├── data/                            Reads the battery.
 │   ├── BatteryReading.kt            One snapshot of the battery state.
 │   ├── BatteryMath.kt               Fixes the unit and the sign of the current.
@@ -90,19 +95,23 @@ app/src/main/java/com/vloik/strummeter/
 │   ├── BatteryHealth.kt             Health values. Estimates the capacity and the health percent.
 │   ├── BatteryHealthRepository.kt   Interface for the health data.
 │   ├── AndroidBatteryRepository.kt  Android implementation of both interfaces.
-│   └── DesignCapacityRepository.kt  Saves the design capacity (DataStore).
+│   ├── DesignCapacityRepository.kt  Saves the design capacity.
+│   ├── AlertRepository.kt           Saves the alert settings and which alerts the app sent.
+│   └── SettingsDataStore.kt         The one DataStore file for all settings.
 ├── language/                        In-app language selection.
 │   ├── AppLanguage.kt               Available languages. Reads and applies the choice.
 │   └── LanguageDialog.kt            The language dialog.
 └── ui/
     ├── components/
-    │   └── Cards.kt                 Neon cards that all screens use.
+    │   ├── Cards.kt                 Neon cards that all screens use.
+    │   └── ScreenHeader.kt          Back arrow and title of a second-level screen.
     ├── theme/
     │   ├── FlagTheme.kt             Flag colors, and the flag for each language.
     │   └── Theme.kt                 Common colors. Applies the flag theme to Material.
     └── meter/                       The main screen.
         ├── MeterViewModel.kt        Keeps the latest reading and the graph history.
         ├── MeterScreen.kt           Screen layout.
+        ├── MeterMenu.kt             The "more options" menu: health, alerts, language.
         ├── NeonGauge.kt             Round neon gauge.
         ├── LiveGraph.kt             Neon line graph.
         ├── CurrentFormat.kt         Formats the current with a sign.
@@ -112,12 +121,16 @@ app/src/main/java/com/vloik/strummeter/
         ├── HealthScreen.kt          Screen layout.
         ├── DesignCapacityDialog.kt  The dialog for the design capacity.
         └── CapacityInput.kt         Checks the text that the user types.
+    └── alerts/                      The alerts settings screen.
+        ├── AlertsViewModel.kt       Saves the settings. Starts or stops the checks.
+        ├── AlertsRoute.kt           Asks for the notification permission.
+        └── AlertsScreen.kt          Screen layout.
 ```
 
 The app has three layers:
 
 1. **Data** (`data/`) reads Android battery values and converts them.
-2. **ViewModels** (`MeterViewModel`, `HealthViewModel`) turn the data into the screen state.
+2. **ViewModels** (`MeterViewModel`, `HealthViewModel`, `AlertsViewModel`) turn the data into the screen state.
 3. **UI** (`ui/`) only draws the state.
 
 ## About the battery data
@@ -141,6 +154,19 @@ Android must report the current in microamps, with a positive value when the pho
 - Android does not give the design capacity or the health percent to normal apps. So the user types the design capacity from the phone specifications.
 - The estimated capacity is the charge in the battery divided by the level. At a low level, a small error in the level gives a large error in the capacity. So the app shows the capacity only from 20 %.
 - Health = estimated capacity ÷ design capacity. A new battery can show more than 100 %.
+
+### Alerts
+
+- Android 8+ does not let a closed app get "charger connected" events. So the app uses WorkManager with a "charging" constraint. The system starts the check only while the phone charges, also after a restart of the phone.
+- Each check plans the next one, near the time when the battery reaches the alert level (1 to 10 minutes later). So an alert can come 1 to 2 minutes late.
+- Each alert comes one time. The level alert can come again after the level goes below the limit. The hot alert can come again after the battery cools down by 2 °C.
+- On Android 13+, the app asks for the notification permission when the user turns on the alerts.
+- To test the checks on an emulator without a wait, run the planned job now:
+
+  ```bash
+  adb shell dumpsys jobscheduler | grep 'JOB .*@com.vloik.strummeter/'   # the job ID is after "u0a…/"
+  adb shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler com.vloik.strummeter <job ID>
+  ```
 
 ## Add a language
 

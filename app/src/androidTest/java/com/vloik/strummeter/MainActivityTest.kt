@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.vloik.strummeter.language.AppLanguage
 import com.vloik.strummeter.language.applyAppLanguage
+import com.vloik.strummeter.ui.meter.MeterMenuItem
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -53,20 +54,39 @@ class MainActivityTest {
         composeRule.onNodeWithText(context.getString(R.string.power)).assertIsDisplayed()
     }
 
+    private fun openMenuItem(item: MeterMenuItem) {
+        composeRule.onNodeWithContentDescription(context.getString(R.string.more_options)).performClick()
+        composeRule.onNodeWithText(context.getString(item.label)).performClick()
+    }
+
+    /** The system Back button, not the arrow on the screen. */
+    private fun pressBack() {
+        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+    }
+
     @Test
-    fun healthButtonOpensTheHealthScreenAndBackReturns() {
-        composeRule.onNodeWithContentDescription(context.getString(R.string.battery_health)).performClick()
+    fun healthMenuItemOpensTheHealthScreenAndBackReturns() {
+        openMenuItem(MeterMenuItem.HEALTH)
         composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.design_capacity)), TIMEOUT_MS)
 
-        // The system Back button, not the arrow on the screen.
-        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        pressBack()
+
+        composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.current)), TIMEOUT_MS)
+    }
+
+    @Test
+    fun alertsMenuItemOpensTheAlertsScreenAndBackReturns() {
+        openMenuItem(MeterMenuItem.ALERTS)
+        composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.alerts_enable)), TIMEOUT_MS)
+
+        pressBack()
 
         composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.current)), TIMEOUT_MS)
     }
 
     @Test
     fun selectingALanguageChangesTheTexts() {
-        composeRule.onNodeWithContentDescription(context.getString(R.string.language)).performClick()
+        openMenuItem(MeterMenuItem.LANGUAGE)
         composeRule.onNodeWithText(AppLanguage.UKRAINIAN.nativeName!!).performClick()
 
         // Android recreates the activity in the new language.
