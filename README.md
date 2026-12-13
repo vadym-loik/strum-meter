@@ -63,9 +63,12 @@ mise x -- ./gradlew installDebug
 ### Tests and checks
 
 ```bash
-mise x -- ./gradlew testDebugUnitTest   # unit tests
-mise x -- ./gradlew lintDebug           # Android lint
+mise x -- ./gradlew testDebugUnitTest          # unit tests
+mise x -- ./gradlew connectedDebugAndroidTest  # UI tests, on a phone or an emulator
+mise x -- ./gradlew lintDebug                  # Android lint
 ```
+
+The UI tests need a running emulator or a connected phone. They change the app language and the screen orientation, and then reset them.
 
 ## Tech stack
 
