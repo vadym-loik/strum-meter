@@ -9,3 +9,6 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Personal session checkpoints
+CHECKPOINT*.md
