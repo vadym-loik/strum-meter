@@ -3,10 +3,8 @@ package com.vloik.strummeter.ui.meter
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.vloik.strummeter.R
+import com.vloik.strummeter.ui.components.NO_VALUE
 import kotlin.time.Duration
-
-/** The text for a value that is not available. */
-const val NO_VALUE = "—"
 
 /** Text for an estimated time, for example "25 min" or "1 h 10 min". No estimate gives [NO_VALUE]. */
 @Composable

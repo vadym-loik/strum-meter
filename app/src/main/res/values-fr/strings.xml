@@ -25,4 +25,26 @@
     <string name="language">Langue</string>
     <string name="system_default">Langue du système</string>
     <string name="close">Fermer</string>
+
+    <!-- Battery health screen -->
+    <string name="battery_health">État de la batterie</string>
+    <string name="back">Retour</string>
+    <string name="health_percent">Santé</string>
+    <string name="health_status">État</string>
+    <string name="health_good">Bon</string>
+    <string name="health_overheat">Surchauffe</string>
+    <string name="health_cold">Froide</string>
+    <string name="health_dead">Hors service</string>
+    <string name="health_over_voltage">Surtension</string>
+    <string name="health_failure">Défaillance</string>
+    <string name="charge_cycles">Cycles de charge</string>
+    <string name="technology">Technologie</string>
+    <string name="estimated_capacity">Capacité estimée</string>
+    <string name="design_capacity">Capacité nominale</string>
+    <string name="edit">Modifier</string>
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+    <string name="design_capacity_hint">Vous la trouverez dans les caractéristiques du téléphone. Laissez le champ vide pour la supprimer.</string>
+    <string name="design_capacity_error">Saisissez un nombre de %1$d à %2$d.</string>
+    <string name="capacity_note">La capacité est une estimation à partir du compteur de charge. Elle s\'affiche quand le niveau est de %1$d %% ou plus. La santé est la capacité estimée divisée par la capacité nominale.</string>
 </resources>

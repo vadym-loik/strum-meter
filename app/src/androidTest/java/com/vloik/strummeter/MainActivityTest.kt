@@ -54,6 +54,17 @@ class MainActivityTest {
     }
 
     @Test
+    fun healthButtonOpensTheHealthScreenAndBackReturns() {
+        composeRule.onNodeWithContentDescription(context.getString(R.string.battery_health)).performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.design_capacity)), TIMEOUT_MS)
+
+        // The system Back button, not the arrow on the screen.
+        composeRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.current)), TIMEOUT_MS)
+    }
+
+    @Test
     fun selectingALanguageChangesTheTexts() {
         composeRule.onNodeWithContentDescription(context.getString(R.string.language)).performClick()
         composeRule.onNodeWithText(AppLanguage.UKRAINIAN.nativeName!!).performClick()

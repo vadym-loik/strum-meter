@@ -16,6 +16,7 @@ import com.vloik.strummeter.data.BatteryReading
 import com.vloik.strummeter.data.ChargeStatus
 import com.vloik.strummeter.data.ChargeTimes
 import com.vloik.strummeter.data.PowerSource
+import com.vloik.strummeter.ui.components.NO_VALUE
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.StrumTheme
 import org.junit.Assert.assertTrue
@@ -52,7 +53,7 @@ class MeterScreenTest {
     private fun showScreen(state: MeterUiState, onLanguageClick: () -> Unit = {}) {
         composeRule.setContent {
             StrumTheme(FlagTheme.UKRAINE) {
-                MeterScreen(state, onLanguageClick)
+                MeterScreen(state, onLanguageClick, onHealthClick = {})
             }
         }
     }

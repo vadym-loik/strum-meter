@@ -25,4 +25,26 @@
     <string name="language">Мова</string>
     <string name="system_default">Як у системі</string>
     <string name="close">Закрити</string>
+
+    <!-- Battery health screen -->
+    <string name="battery_health">Стан батареї</string>
+    <string name="back">Назад</string>
+    <string name="health_percent">Здоров\'я</string>
+    <string name="health_status">Стан</string>
+    <string name="health_good">Добрий</string>
+    <string name="health_overheat">Перегрів</string>
+    <string name="health_cold">Холодна</string>
+    <string name="health_dead">Несправна</string>
+    <string name="health_over_voltage">Перенапруга</string>
+    <string name="health_failure">Збій</string>
+    <string name="charge_cycles">Цикли заряджання</string>
+    <string name="technology">Технологія</string>
+    <string name="estimated_capacity">Оцінена ємність</string>
+    <string name="design_capacity">Номінальна ємність</string>
+    <string name="edit">Змінити</string>
+    <string name="save">Зберегти</string>
+    <string name="cancel">Скасувати</string>
+    <string name="design_capacity_hint">Знайдіть її в характеристиках телефону. Залиште поле порожнім, щоб видалити значення.</string>
+    <string name="design_capacity_error">Введіть число від %1$d до %2$d.</string>
+    <string name="capacity_note">Ємність — це оцінка за лічильником заряду. Вона з\'являється, коли рівень заряду %1$d %% або більше. Здоров\'я — це оцінена ємність, поділена на номінальну.</string>
 </resources>

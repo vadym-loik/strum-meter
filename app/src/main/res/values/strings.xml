@@ -27,4 +27,26 @@
     <string name="language">Language</string>
     <string name="system_default">System default</string>
     <string name="close">Close</string>
+
+    <!-- Battery health screen -->
+    <string name="battery_health">Battery health</string>
+    <string name="back">Back</string>
+    <string name="health_percent">Health</string>
+    <string name="health_status">Status</string>
+    <string name="health_good">Good</string>
+    <string name="health_overheat">Overheat</string>
+    <string name="health_cold">Cold</string>
+    <string name="health_dead">Dead</string>
+    <string name="health_over_voltage">Over voltage</string>
+    <string name="health_failure">Failure</string>
+    <string name="charge_cycles">Charge cycles</string>
+    <string name="technology">Technology</string>
+    <string name="estimated_capacity">Estimated capacity</string>
+    <string name="design_capacity">Design capacity</string>
+    <string name="edit">Edit</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="design_capacity_hint">Find it in the phone specifications. Leave the field empty to remove it.</string>
+    <string name="design_capacity_error">Type a number from %1$d to %2$d.</string>
+    <string name="capacity_note">The capacity is an estimate from the charge counter. It shows when the level is %1$d %% or more. Health is the estimated capacity divided by the design capacity.</string>
 </resources>

@@ -12,6 +12,7 @@
 - **Power source:** charger, USB, wireless, or dock.
 - **Live graph:** the charging power for the last minute.
 - **Time to 80 % and 100 %:** estimates while the phone charges.
+- **Battery health:** a separate screen with the health status, the estimated capacity, the charge cycles (Android 14+), and the technology. The user can type the design capacity from the phone specifications. Then the app shows the health in percent.
 - **Languages:** English, Ukrainian, and French. The user can select the language in the app, or follow the phone language.
 - **Flag themes:** the colors change with the language:
 
@@ -24,7 +25,6 @@
 ### Planned
 
 - Charge history and session replay
-- Battery health and capacity
 - Battery level alerts
 - Home screen widgets
 - Always-on charging screen
@@ -81,17 +81,22 @@ The UI tests need a running emulator or a connected phone. They change the app l
 
 ```
 app/src/main/java/com/vloik/strummeter/
-├── MainActivity.kt                  Entry point. Connects the screen, the ViewModel, and the language dialog.
+├── MainActivity.kt                  Entry point. Connects the screens, the ViewModels, and the language dialog.
 ├── data/                            Reads the battery.
 │   ├── BatteryReading.kt            One snapshot of the battery state.
 │   ├── BatteryMath.kt               Fixes the unit and the sign of the current.
 │   ├── ChargeTime.kt                Estimates the time to 80 % and 100 %.
 │   ├── BatteryRepository.kt         Interface for the battery data.
-│   └── AndroidBatteryRepository.kt  Android implementation, one reading per second.
+│   ├── BatteryHealth.kt             Health values. Estimates the capacity and the health percent.
+│   ├── BatteryHealthRepository.kt   Interface for the health data.
+│   ├── AndroidBatteryRepository.kt  Android implementation of both interfaces.
+│   └── DesignCapacityRepository.kt  Saves the design capacity (DataStore).
 ├── language/                        In-app language selection.
 │   ├── AppLanguage.kt               Available languages. Reads and applies the choice.
 │   └── LanguageDialog.kt            The language dialog.
 └── ui/
+    ├── components/
+    │   └── Cards.kt                 Neon cards that all screens use.
     ├── theme/
     │   ├── FlagTheme.kt             Flag colors, and the flag for each language.
     │   └── Theme.kt                 Common colors. Applies the flag theme to Material.
@@ -102,12 +107,17 @@ app/src/main/java/com/vloik/strummeter/
         ├── LiveGraph.kt             Neon line graph.
         ├── CurrentFormat.kt         Formats the current with a sign.
         └── DurationText.kt          Formats an estimated time, for example "1 h 10 min".
+    └── health/                      The battery health screen.
+        ├── HealthViewModel.kt       Combines the health data and the design capacity.
+        ├── HealthScreen.kt          Screen layout.
+        ├── DesignCapacityDialog.kt  The dialog for the design capacity.
+        └── CapacityInput.kt         Checks the text that the user types.
 ```
 
 The app has three layers:
 
 1. **Data** (`data/`) reads Android battery values and converts them.
-2. **ViewModel** (`MeterViewModel`) turns the readings into the screen state.
+2. **ViewModels** (`MeterViewModel`, `HealthViewModel`) turn the data into the screen state.
 3. **UI** (`ui/`) only draws the state.
 
 ## About the battery data
@@ -125,6 +135,12 @@ Android must report the current in microamps, with a positive value when the pho
 - It divides the missing charge by the average current of the last 30 seconds. The average keeps the estimate stable.
 - Phones charge more slowly above about 80 %. So for 100 %, the app uses the estimate of Android first (Android 9+). If Android has no estimate, the app uses its own estimate, which is then too short.
 - The app shows `—` when it has no estimate: the phone does not charge, the level is at the target already, or the phone does not report the charge.
+
+### Battery health
+
+- Android does not give the design capacity or the health percent to normal apps. So the user types the design capacity from the phone specifications.
+- The estimated capacity is the charge in the battery divided by the level. At a low level, a small error in the level gives a large error in the capacity. So the app shows the capacity only from 20 %.
+- Health = estimated capacity ÷ design capacity. A new battery can show more than 100 %.
 
 ## Add a language
 
