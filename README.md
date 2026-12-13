@@ -47,7 +47,7 @@ The app needs Android 8.0 or later.
 **Signing certificate:** all releases have the same signature. The SHA-256 of the certificate is:
 
 ```
-CERTIFICATE_SHA256
+1E:CF:13:5E:D1:9C:98:A1:2F:F7:C2:AE:94:27:3E:6B:75:58:72:5F:55:EE:5B:7B:AB:5E:31:AF:6C:24:AE:0F
 ```
 
 You can check it with [AppVerifier](https://github.com/soupslurpr/AppVerifier) or with `apksigner verify --print-certs`.
