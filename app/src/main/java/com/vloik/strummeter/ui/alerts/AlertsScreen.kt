@@ -3,16 +3,13 @@ package com.vloik.strummeter.ui.alerts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,8 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vloik.strummeter.R
@@ -33,11 +28,11 @@ import com.vloik.strummeter.data.ALERT_TEMPERATURE_RANGE_C
 import com.vloik.strummeter.data.AlertSettings
 import com.vloik.strummeter.ui.components.NeonCard
 import com.vloik.strummeter.ui.components.ScreenHeader
+import com.vloik.strummeter.ui.components.SwitchCard
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.NightBackground
 import com.vloik.strummeter.ui.theme.StrumTheme
 import com.vloik.strummeter.ui.theme.TextMuted
-import com.vloik.strummeter.ui.theme.TextPrimary
 import kotlin.math.roundToInt
 
 /** The slider for the alert level moves in steps of 5 %. */
@@ -68,7 +63,11 @@ fun AlertsScreen(
         ScreenHeader(stringResource(R.string.alerts), onBack)
         if (settings == null) return@Column
 
-        EnableCard(settings.enabled, onEnabledChange = { onSettingsChange(settings.copy(enabled = it)) })
+        SwitchCard(
+            label = stringResource(R.string.alerts_enable),
+            checked = settings.enabled,
+            onCheckedChange = { onSettingsChange(settings.copy(enabled = it)) },
+        )
         if (showNotificationsOff) NotificationsOffCard(onOpenNotificationSettings)
         LimitCard(
             label = { stringResource(R.string.alert_level_setting, it) },
@@ -87,25 +86,6 @@ fun AlertsScreen(
             onValueChange = { onSettingsChange(settings.copy(temperatureC = it)) },
         )
         Text(stringResource(R.string.alerts_note), color = TextMuted, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-@Composable
-private fun EnableCard(enabled: Boolean, onEnabledChange: (Boolean) -> Unit) {
-    NeonCard(accent = StrumTheme.flag.accent) {
-        // The whole row reacts to a tap, not only the small switch.
-        Row(
-            modifier = Modifier.toggleable(value = enabled, role = Role.Switch, onValueChange = onEnabledChange),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.alerts_enable),
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(checked = enabled, onCheckedChange = null)
-        }
     }
 }
 

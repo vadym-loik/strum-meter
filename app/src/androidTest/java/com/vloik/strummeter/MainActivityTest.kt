@@ -75,6 +75,16 @@ class MainActivityTest {
     }
 
     @Test
+    fun historyMenuItemOpensTheHistoryScreenAndBackReturns() {
+        openMenuItem(MeterMenuItem.HISTORY)
+        composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.record_history)), TIMEOUT_MS)
+
+        pressBack()
+
+        composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.current)), TIMEOUT_MS)
+    }
+
+    @Test
     fun alertsMenuItemOpensTheAlertsScreenAndBackReturns() {
         openMenuItem(MeterMenuItem.ALERTS)
         composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.alerts_enable)), TIMEOUT_MS)

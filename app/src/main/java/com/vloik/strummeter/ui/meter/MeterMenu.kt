@@ -22,6 +22,7 @@ import com.vloik.strummeter.ui.theme.StrumTheme
 
 /** The items of the menu on the main screen. A new screen needs only a new item here. */
 enum class MeterMenuItem(@StringRes val label: Int, @DrawableRes val icon: Int) {
+    HISTORY(R.string.history, R.drawable.ic_history),
     HEALTH(R.string.battery_health, R.drawable.ic_battery_health),
     ALERTS(R.string.alerts, R.drawable.ic_notifications),
     LANGUAGE(R.string.language, R.drawable.ic_language),

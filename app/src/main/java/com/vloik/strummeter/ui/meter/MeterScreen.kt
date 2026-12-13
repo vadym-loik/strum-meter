@@ -34,6 +34,7 @@ import com.vloik.strummeter.data.ChargeStatus
 import com.vloik.strummeter.data.ChargeTimes
 import com.vloik.strummeter.data.PowerSource
 import com.vloik.strummeter.ui.components.NeonCard
+import com.vloik.strummeter.ui.components.durationText
 import com.vloik.strummeter.ui.components.StatCard
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.NightBackground

@@ -119,33 +119,33 @@ class AlertRulesTest {
         assertEquals(AlertState(levelAlertSent = true, temperatureAlertSent = true), decision.newState)
     }
 
-    // nextCheckDelay
+    // alertCheckDelay
 
     @Test
     fun `next check comes when the battery reaches the limit`() {
         // 2 000 000 µAh at 50 % gives 40 000 µAh for each percent. 79 % → 80 % needs 40 000 µAh.
         // At 2 000 000 µA that is 0.02 h, or 72 s.
-        val delay = nextCheckDelay(reading(levelPercent = 79f, chargeCounterUah = 3_160_000), settings)
+        val delay = alertCheckDelay(reading(levelPercent = 79f, chargeCounterUah = 3_160_000), settings)
 
         assertEquals(72.seconds, delay)
     }
 
     @Test
     fun `next check is not earlier than the minimum`() {
-        val delay = nextCheckDelay(reading(levelPercent = 79.9f, chargeCounterUah = 3_196_000), settings)
+        val delay = alertCheckDelay(reading(levelPercent = 79.9f, chargeCounterUah = 3_196_000), settings)
 
         assertEquals(MIN_CHECK_DELAY, delay)
     }
 
     @Test
     fun `next check is not later than the maximum`() {
-        assertEquals(MAX_CHECK_DELAY, nextCheckDelay(reading(levelPercent = 20f, chargeCounterUah = 800_000), settings))
+        assertEquals(MAX_CHECK_DELAY, alertCheckDelay(reading(levelPercent = 20f, chargeCounterUah = 800_000), settings))
     }
 
     @Test
     fun `next check uses the default without an estimate`() {
-        assertEquals(DEFAULT_CHECK_DELAY, nextCheckDelay(reading(levelPercent = 90f), settings))
-        assertEquals(DEFAULT_CHECK_DELAY, nextCheckDelay(reading(chargeCounterUah = null), settings))
+        assertEquals(DEFAULT_CHECK_DELAY, alertCheckDelay(reading(levelPercent = 90f), settings))
+        assertEquals(DEFAULT_CHECK_DELAY, alertCheckDelay(reading(chargeCounterUah = null), settings))
         assertEquals(5.minutes, DEFAULT_CHECK_DELAY)
     }
 }

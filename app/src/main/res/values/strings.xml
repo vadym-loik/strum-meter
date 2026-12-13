@@ -64,4 +64,26 @@
     <string name="alerts_note">The app checks the battery only while the phone charges. An alert can come 1 to 2 minutes late.</string>
     <string name="notifications_off">Notifications are off for Strum Meter. Turn them on in the system settings to get alerts.</string>
     <string name="open_settings">Open settings</string>
+
+    <!-- Charge history -->
+    <string name="history">Charge history</string>
+    <string name="record_history">Record history</string>
+    <string name="delete_history">Delete history</string>
+    <string name="delete_history_question">Delete all charging sessions?</string>
+    <string name="delete">Delete</string>
+    <string name="no_sessions">No charging sessions yet. The app records a session while the phone charges.</string>
+    <plurals name="history_interval">
+        <item quantity="one">The app saves a point about every %d minute while the phone charges.</item>
+        <item quantity="other">The app saves a point about every %d minutes while the phone charges.</item>
+    </plurals>
+    <plurals name="history_retention">
+        <item quantity="one">It keeps the sessions of the last %d day.</item>
+        <item quantity="other">It keeps the sessions of the last %d days.</item>
+    </plurals>
+    <string name="session">Charging session</string>
+    <string name="duration">Duration</string>
+    <string name="charged">Charged</string>
+    <string name="max_power">Max power</string>
+    <string name="max_temperature">Max temperature</string>
+    <string name="max_value">max %1$s</string>
 </resources>

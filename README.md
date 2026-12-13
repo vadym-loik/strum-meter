@@ -14,6 +14,7 @@
 - **Time to 80 % and 100 %:** estimates while the phone charges.
 - **Battery health:** a separate screen with the health status, the estimated capacity, the charge cycles (Android 14+), and the technology. The user can type the design capacity from the phone specifications. Then the app shows the health in percent.
 - **Alerts:** a notification when the battery reaches a level (50–100 %, default 80 %), and when the battery gets hot while it charges (35–50 °C, default 40 °C). The app checks the battery in the background, also when it is closed.
+- **Charge history:** a list of the charging sessions of the last 90 days, with the levels, the duration, the charged mAh, and the maximum power. A tap on a session shows its power and level graphs.
 - **Languages:** English, Ukrainian, and French. The user can select the language in the app, or follow the phone language.
 - **Flag themes:** the colors change with the language:
 
@@ -25,7 +26,6 @@
 
 ### Planned
 
-- Charge history and session replay
 - Home screen widgets
 - Always-on charging screen
 
@@ -76,18 +76,23 @@ The UI tests need a running emulator or a connected phone. They change the app l
 - Jetpack Compose with Material 3
 - AndroidX Lifecycle (ViewModel, StateFlow)
 - AndroidX AppCompat (in-app language on Android 8–12)
+- AndroidX DataStore (settings)
+- AndroidX WorkManager (background battery checks)
+- AndroidX Room with KSP (charge history). Room saves the database schema in `app/schemas/`.
 
 ## Project structure
 
 ```
 app/src/main/java/com/vloik/strummeter/
-├── MainActivity.kt                  Entry point. Connects the screens, the ViewModels, and the language dialog.
-├── alerts/                          Background battery checks while the phone charges.
-│   ├── AlertRules.kt                Decides which alerts to send, and when to check again.
-│   ├── AlertScheduler.kt            Plans the checks with WorkManager.
-│   ├── BatteryAlertWorker.kt        One check: reads the battery, sends the alerts, plans the next check.
+├── MainActivity.kt                  Entry point. Creates the parts of the app and starts the background checks.
+├── monitor/                         Background battery checks while the phone charges.
+│   ├── MonitorRules.kt              When to check again, for the alerts and the history.
+│   ├── MonitorScheduler.kt          Plans the checks with WorkManager.
+│   └── BatteryMonitorWorker.kt      One check: saves a history sample, sends the alerts, plans the next check.
+├── alerts/
+│   ├── AlertRules.kt                Decides which alerts to send.
 │   └── AlertNotifier.kt             Shows the notifications.
-├── data/                            Reads the battery.
+├── data/                            Reads the battery and saves the settings.
 │   ├── BatteryReading.kt            One snapshot of the battery state.
 │   ├── BatteryMath.kt               Fixes the unit and the sign of the current.
 │   ├── ChargeTime.kt                Estimates the time to 80 % and 100 %.
@@ -97,40 +102,52 @@ app/src/main/java/com/vloik/strummeter/
 │   ├── AndroidBatteryRepository.kt  Android implementation of both interfaces.
 │   ├── DesignCapacityRepository.kt  Saves the design capacity.
 │   ├── AlertRepository.kt           Saves the alert settings and which alerts the app sent.
-│   └── SettingsDataStore.kt         The one DataStore file for all settings.
+│   ├── SettingsDataStore.kt         The one DataStore file for all settings.
+│   └── history/                     The charge history.
+│       ├── HistoryDatabase.kt       Room tables: sessions and samples.
+│       ├── HistoryRepository.kt     Saves the samples and gives the sessions.
+│       ├── SessionRules.kt          Session gap, retention, and the session summary.
+│       └── HistorySettingsRepository.kt  Saves the "Record history" switch.
 ├── language/                        In-app language selection.
 │   ├── AppLanguage.kt               Available languages. Reads and applies the choice.
 │   └── LanguageDialog.kt            The language dialog.
 └── ui/
-    ├── components/
-    │   ├── Cards.kt                 Neon cards that all screens use.
-    │   └── ScreenHeader.kt          Back arrow and title of a second-level screen.
+    ├── StrumApp.kt                  The back stack of screens.
+    ├── components/                  Parts that several screens use.
+    │   ├── Cards.kt                 Neon cards.
+    │   ├── ScreenHeader.kt          Back arrow and title of a second-level screen.
+    │   ├── SwitchCard.kt            A card with a label and a switch.
+    │   └── DurationText.kt          Formats a time, for example "1 h 10 min".
     ├── theme/
     │   ├── FlagTheme.kt             Flag colors, and the flag for each language.
     │   └── Theme.kt                 Common colors. Applies the flag theme to Material.
-    └── meter/                       The main screen.
-        ├── MeterViewModel.kt        Keeps the latest reading and the graph history.
-        ├── MeterScreen.kt           Screen layout.
-        ├── MeterMenu.kt             The "more options" menu: health, alerts, language.
-        ├── NeonGauge.kt             Round neon gauge.
-        ├── LiveGraph.kt             Neon line graph.
-        ├── CurrentFormat.kt         Formats the current with a sign.
-        └── DurationText.kt          Formats an estimated time, for example "1 h 10 min".
-    └── health/                      The battery health screen.
-        ├── HealthViewModel.kt       Combines the health data and the design capacity.
-        ├── HealthScreen.kt          Screen layout.
-        ├── DesignCapacityDialog.kt  The dialog for the design capacity.
-        └── CapacityInput.kt         Checks the text that the user types.
-    └── alerts/                      The alerts settings screen.
-        ├── AlertsViewModel.kt       Saves the settings. Starts or stops the checks.
-        ├── AlertsRoute.kt           Asks for the notification permission.
-        └── AlertsScreen.kt          Screen layout.
+    ├── meter/                       The main screen.
+    │   ├── MeterViewModel.kt        Keeps the latest reading and the graph history.
+    │   ├── MeterScreen.kt           Screen layout.
+    │   ├── MeterMenu.kt             The "more options" menu.
+    │   ├── NeonGauge.kt             Round neon gauge.
+    │   ├── LiveGraph.kt             Neon line graph.
+    │   └── CurrentFormat.kt         Formats the current with a sign.
+    ├── health/                      The battery health screen.
+    │   ├── HealthViewModel.kt       Combines the health data and the design capacity.
+    │   ├── HealthScreen.kt          Screen layout.
+    │   ├── DesignCapacityDialog.kt  The dialog for the design capacity.
+    │   └── CapacityInput.kt         Checks the text that the user types.
+    ├── alerts/                      The alerts settings screen.
+    │   ├── AlertsViewModel.kt       Saves the settings and checks again.
+    │   ├── AlertsRoute.kt           Asks for the notification permission.
+    │   └── AlertsScreen.kt          Screen layout.
+    └── history/                     The history screen and the session screen.
+        ├── HistoryViewModel.kt      Gives the sessions. Turns the history on or off, and deletes it.
+        ├── HistoryScreen.kt         The list of sessions.
+        ├── SessionScreen.kt         One session with its graphs.
+        └── HistoryFormat.kt         Formats the date, the levels, and the values.
 ```
 
 The app has three layers:
 
 1. **Data** (`data/`) reads Android battery values and converts them.
-2. **ViewModels** (`MeterViewModel`, `HealthViewModel`, `AlertsViewModel`) turn the data into the screen state.
+2. **ViewModels** (`MeterViewModel`, `HealthViewModel`, `AlertsViewModel`, `HistoryViewModel`) turn the data into the screen state.
 3. **UI** (`ui/`) only draws the state.
 
 ## About the battery data
@@ -155,18 +172,30 @@ Android must report the current in microamps, with a positive value when the pho
 - The estimated capacity is the charge in the battery divided by the level. At a low level, a small error in the level gives a large error in the capacity. So the app shows the capacity only from 20 %.
 - Health = estimated capacity ÷ design capacity. A new battery can show more than 100 %.
 
-### Alerts
+### Background checks
 
-- Android 8+ does not let a closed app get "charger connected" events. So the app uses WorkManager with a "charging" constraint. The system starts the check only while the phone charges, also after a restart of the phone.
-- Each check plans the next one, near the time when the battery reaches the alert level (1 to 10 minutes later). So an alert can come 1 to 2 minutes late.
-- Each alert comes one time. The level alert can come again after the level goes below the limit. The hot alert can come again after the battery cools down by 2 °C.
-- On Android 13+, the app asks for the notification permission when the user turns on the alerts.
+- Android 8+ does not let a closed app get "charger connected" events. So the app uses WorkManager with a "charging" constraint. The system starts a check only while the phone charges, also after a restart of the phone.
+- Each check plans the next one. With the history on, the next check comes after 2 minutes at most. With only the alerts on, it comes near the time when the battery reaches the alert level (1 to 10 minutes later).
+- When the history and the alerts are both off, the next check does not plan a new one.
 - To test the checks on an emulator without a wait, run the planned job now:
 
   ```bash
   adb shell dumpsys jobscheduler | grep 'JOB .*@com.vloik.strummeter/'   # the job ID is after "u0a…/"
   adb shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler com.vloik.strummeter <job ID>
   ```
+
+### Alerts
+
+- An alert can come 1 to 2 minutes late, because the checks do not run all the time.
+- Each alert comes one time. The level alert can come again after the level goes below the limit. The hot alert can come again after the battery cools down by 2 °C.
+- On Android 13+, the app asks for the notification permission when the user turns on the alerts.
+
+### Charge history
+
+- The history is on by default. It needs no permission. The "Record history" switch turns it off.
+- A new session starts when a check finds the charger connected after more than 15 minutes without a sample. So a disconnect of less than 15 minutes continues the same session. The end of a session can be up to 2 minutes early.
+- The charged mAh is the difference of the charge counter between the first and the last sample. Without a charge counter, the app shows `—`.
+- The app deletes the sessions that are older than 90 days when a new session starts.
 
 ## Add a language
 

@@ -58,8 +58,8 @@ fun decideAlerts(reading: BatteryReading, settings: AlertSettings, state: AlertS
     return AlertDecision(alerts, AlertState(levelAlertSent, temperatureAlertSent))
 }
 
-/** The next check comes near the time when the battery reaches the alert level. */
-fun nextCheckDelay(reading: BatteryReading, settings: AlertSettings): Duration {
+/** For the alerts, the next check comes near the time when the battery reaches the alert level. */
+fun alertCheckDelay(reading: BatteryReading, settings: AlertSettings): Duration {
     val timeToLevel = estimateTimeToLevel(
         levelPercent = reading.levelPercent,
         chargeCounterUah = reading.chargeCounterUah,

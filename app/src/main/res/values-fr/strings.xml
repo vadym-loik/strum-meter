@@ -62,4 +62,28 @@
     <string name="alerts_note">L\'application vérifie la batterie uniquement pendant la charge. Une alerte peut arriver avec 1 à 2 minutes de retard.</string>
     <string name="notifications_off">Les notifications sont désactivées pour Strum Meter. Activez-les dans les paramètres du système pour recevoir les alertes.</string>
     <string name="open_settings">Ouvrir les paramètres</string>
+
+    <!-- Charge history -->
+    <string name="history">Historique de charge</string>
+    <string name="record_history">Enregistrer l\'historique</string>
+    <string name="delete_history">Supprimer l\'historique</string>
+    <string name="delete_history_question">Supprimer toutes les sessions de charge ?</string>
+    <string name="delete">Supprimer</string>
+    <string name="no_sessions">Aucune session de charge pour le moment. L\'application enregistre une session pendant la charge du téléphone.</string>
+    <plurals name="history_interval">
+        <item quantity="one">L\'application enregistre un point environ toutes les %d minute pendant la charge.</item>
+        <item quantity="many">L\'application enregistre un point environ toutes les %d minutes pendant la charge.</item>
+        <item quantity="other">L\'application enregistre un point environ toutes les %d minutes pendant la charge.</item>
+    </plurals>
+    <plurals name="history_retention">
+        <item quantity="one">Elle garde les sessions du dernier %d jour.</item>
+        <item quantity="many">Elle garde les sessions des %d derniers jours.</item>
+        <item quantity="other">Elle garde les sessions des %d derniers jours.</item>
+    </plurals>
+    <string name="session">Session de charge</string>
+    <string name="duration">Durée</string>
+    <string name="charged">Chargé</string>
+    <string name="max_power">Puissance max</string>
+    <string name="max_temperature">Température max</string>
+    <string name="max_value">max %1$s</string>
 </resources>

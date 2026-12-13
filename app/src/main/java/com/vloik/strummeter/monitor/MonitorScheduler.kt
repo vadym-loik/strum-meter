@@ -1,4 +1,4 @@
-package com.vloik.strummeter.alerts
+package com.vloik.strummeter.monitor
 
 import android.content.Context
 import androidx.work.Constraints
@@ -8,30 +8,28 @@ import androidx.work.WorkManager
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
 
-interface AlertScheduler {
-    /** Checks the battery now, and then again and again while the phone charges. */
+interface MonitorScheduler {
+    /** Checks the battery now, and then again and again while the phone charges. Replaces a planned check. */
     fun start()
 
-    /** Stops all planned checks. */
-    fun stop()
+    /** Starts the checks only if no check is planned. For the app start. */
+    fun ensureRunning()
 }
 
-const val ALERT_WORK_NAME = "battery_alerts"
+const val MONITOR_WORK_NAME = "battery_monitor"
 
 /**
  * Plans the battery checks with WorkManager. Each check runs only while the phone charges.
  * After a disconnect, the planned check waits. It runs when the charger is connected again.
+ * There is no stop: a check that finds the history and the alerts off does not plan a next check.
  */
-class WorkManagerAlertScheduler(private val context: Context) : AlertScheduler {
+class WorkManagerMonitorScheduler(private val context: Context) : MonitorScheduler {
 
     private val workManager: WorkManager get() = WorkManager.getInstance(context)
 
-    /** REPLACE: a new start removes the check that is planned now. */
     override fun start() = enqueue(Duration.ZERO, ExistingWorkPolicy.REPLACE)
 
-    override fun stop() {
-        workManager.cancelUniqueWork(ALERT_WORK_NAME)
-    }
+    override fun ensureRunning() = enqueue(Duration.ZERO, ExistingWorkPolicy.KEEP)
 
     /**
      * The worker plans its own next check. APPEND_OR_REPLACE, not REPLACE:
@@ -40,10 +38,10 @@ class WorkManagerAlertScheduler(private val context: Context) : AlertScheduler {
     fun scheduleNext(delay: Duration) = enqueue(delay, ExistingWorkPolicy.APPEND_OR_REPLACE)
 
     private fun enqueue(delay: Duration, policy: ExistingWorkPolicy) {
-        val request = OneTimeWorkRequestBuilder<BatteryAlertWorker>()
+        val request = OneTimeWorkRequestBuilder<BatteryMonitorWorker>()
             .setInitialDelay(delay.toJavaDuration())
             .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
             .build()
-        workManager.enqueueUniqueWork(ALERT_WORK_NAME, policy, request)
+        workManager.enqueueUniqueWork(MONITOR_WORK_NAME, policy, request)
     }
 }

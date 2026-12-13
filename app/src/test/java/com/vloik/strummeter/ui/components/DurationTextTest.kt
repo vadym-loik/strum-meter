@@ -1,4 +1,4 @@
-package com.vloik.strummeter.ui.meter
+package com.vloik.strummeter.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

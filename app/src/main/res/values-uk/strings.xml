@@ -62,4 +62,30 @@
     <string name="alerts_note">Застосунок перевіряє батарею, тільки коли телефон заряджається. Сповіщення може прийти на 1–2 хвилини пізніше.</string>
     <string name="notifications_off">Сповіщення для Strum Meter вимкнено. Увімкніть їх у налаштуваннях системи, щоб отримувати сповіщення.</string>
     <string name="open_settings">Відкрити налаштування</string>
+
+    <!-- Charge history -->
+    <string name="history">Історія заряджання</string>
+    <string name="record_history">Записувати історію</string>
+    <string name="delete_history">Видалити історію</string>
+    <string name="delete_history_question">Видалити всі сесії заряджання?</string>
+    <string name="delete">Видалити</string>
+    <string name="no_sessions">Сесій заряджання ще немає. Застосунок записує сесію, коли телефон заряджається.</string>
+    <plurals name="history_interval">
+        <item quantity="one">Застосунок зберігає точку приблизно кожну %d хвилину, коли телефон заряджається.</item>
+        <item quantity="few">Застосунок зберігає точку приблизно кожні %d хвилини, коли телефон заряджається.</item>
+        <item quantity="many">Застосунок зберігає точку приблизно кожні %d хвилин, коли телефон заряджається.</item>
+        <item quantity="other">Застосунок зберігає точку приблизно кожні %d хвилини, коли телефон заряджається.</item>
+    </plurals>
+    <plurals name="history_retention">
+        <item quantity="one">Він зберігає сесії за останній %d день.</item>
+        <item quantity="few">Він зберігає сесії за останні %d дні.</item>
+        <item quantity="many">Він зберігає сесії за останні %d днів.</item>
+        <item quantity="other">Він зберігає сесії за останні %d дня.</item>
+    </plurals>
+    <string name="session">Сесія заряджання</string>
+    <string name="duration">Тривалість</string>
+    <string name="charged">Заряджено</string>
+    <string name="max_power">Макс. потужність</string>
+    <string name="max_temperature">Макс. температура</string>
+    <string name="max_value">макс. %1$s</string>
 </resources>
