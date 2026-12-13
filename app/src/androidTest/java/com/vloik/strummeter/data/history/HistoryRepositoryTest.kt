@@ -52,11 +52,26 @@ class HistoryRepositoryTest {
 
     private fun sessions() = runBlocking { repository.sessions.first() }
 
+    private val twoMinutes = 2.minutes.inWholeMilliseconds
+
+    /** A session with 2 samples, so the list shows it. */
+    private suspend fun recordSession(atMs: Long) {
+        repository.record(reading(atMs))
+        repository.record(reading(atMs + twoMinutes))
+    }
+
     @Test
-    fun firstReadingStartsASession() = runBlocking {
+    fun sessionWithOneSampleIsNotShownYet() = runBlocking {
         repository.record(reading(start))
 
-        assertEquals(1, sessions().size)
+        assertTrue(sessions().isEmpty())
+    }
+
+    @Test
+    fun secondSampleShowsTheSession() = runBlocking {
+        repository.record(reading(start))
+        repository.record(reading(start + twoMinutes))
+
         assertEquals(start, sessions().single().startMs)
     }
 
@@ -74,16 +89,16 @@ class HistoryRepositoryTest {
 
     @Test
     fun readingAfterTheGapStartsANewSession() = runBlocking {
-        repository.record(reading(start))
-        repository.record(reading(start + SESSION_GAP.inWholeMilliseconds + 60_000))
+        recordSession(start)
+        recordSession(start + twoMinutes + SESSION_GAP.inWholeMilliseconds + 60_000)
 
         assertEquals(2, sessions().size)
     }
 
     @Test
     fun sessionsComeNewestFirst() = runBlocking {
-        repository.record(reading(start))
-        repository.record(reading(start + 1.days.inWholeMilliseconds))
+        recordSession(start)
+        recordSession(start + 1.days.inWholeMilliseconds)
 
         val starts = sessions().map { it.startMs }
         assertEquals(listOf(start + 1.days.inWholeMilliseconds, start), starts)
@@ -98,11 +113,11 @@ class HistoryRepositoryTest {
 
     @Test
     fun newSessionDeletesTheSessionsOlderThan90Days() = runBlocking {
-        repository.record(reading(start))
-        repository.record(reading(start + 1.days.inWholeMilliseconds))
+        recordSession(start)
+        recordSession(start + 1.days.inWholeMilliseconds)
 
         // At day 92, the cutoff is day 2: both sessions are older than 90 days.
-        repository.record(reading(start + 92.days.inWholeMilliseconds))
+        recordSession(start + 92.days.inWholeMilliseconds)
 
         val starts = sessions().map { it.startMs }
         assertEquals(listOf(start + 92.days.inWholeMilliseconds), starts)
@@ -126,7 +141,7 @@ class HistoryRepositoryTest {
 
     @Test
     fun deleteAllRemovesTheSessionsAndTheirSamples() = runBlocking {
-        repository.record(reading(start))
+        recordSession(start)
         val id = sessions().single().id
 
         repository.deleteAll()

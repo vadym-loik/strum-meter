@@ -32,7 +32,37 @@
 - Home screen widgets
 - Always-on charging screen
 
-## Requirements
+## Install
+
+Strum Meter is not on Google Play. You install it from GitHub:
+
+1. Open the [latest release](https://github.com/vadym-loik/strum-meter/releases/latest) and download `strum-meter-<version>.apk`.
+2. Optional: check the file. `sha256sum strum-meter-<version>.apk` must give the value in `SHA256SUMS` of the release.
+3. Open the APK on the phone. Android asks you to allow installs from this source.
+
+The app needs Android 8.0 or later.
+
+**Automatic updates:** add `https://github.com/vadym-loik/strum-meter` to [Obtainium](https://github.com/ImranR98/Obtainium).
+
+**Signing certificate:** all releases have the same signature. The SHA-256 of the certificate is:
+
+```
+CERTIFICATE_SHA256
+```
+
+You can check it with [AppVerifier](https://github.com/soupslurpr/AppVerifier) or with `apksigner verify --print-certs`.
+An APK with a different certificate does not come from this project.
+
+## Privacy
+
+- The app has no internet permission. It cannot send your data anywhere.
+- There are no accounts, ads, analytics, or crash reports.
+- The settings and the charge history stay in the storage of the app on your phone. "Delete history" removes the history.
+- Android can include the app data in the backup of the phone (Google backup, or a transfer to a new phone). So your history can move to a new phone. Android encrypts this backup.
+- Permissions: notifications (only for the alerts, the app asks when you turn them on).
+  The background checks (WorkManager) also need: keep the phone awake for a short time, start again after a restart of the phone, and read the network state. The app does not use the network.
+
+## Requirements for the build
 
 - Android 8.0 (API 26) or later on the phone
 - JDK 17
@@ -55,7 +85,7 @@ If you do not use mise, set `JAVA_HOME` to a JDK 17. Then put the SDK path in `l
 sdk.dir=/path/to/Android/Sdk
 ```
 
-### Install on a phone
+### Install a debug build on a phone
 
 Turn on USB debugging on the phone and connect it. Then run:
 
@@ -199,6 +229,34 @@ Android must report the current in microamps, with a positive value when the pho
 - A new session starts when a check finds the charger connected after more than 15 minutes without a sample. So a disconnect of less than 15 minutes continues the same session. The end of a session can be up to 2 minutes early.
 - The charged mAh is the difference of the charge counter between the first and the last sample. Without a charge counter, the app shows `—`.
 - The app deletes the sessions that are older than 90 days when a new session starts.
+
+## Release (for the maintainer)
+
+Only the owner can sign a release: the key and its passwords stay on the owner's computer.
+The key is also the identity of the app. Without it, there can be no updates, so keep two backups of the key file and its password.
+
+1. Update `versionCode` and `versionName` in `app/build.gradle.kts`, and `CHANGELOG.md`.
+2. Check: `mise x -- ./gradlew clean testDebugUnitTest lintDebug connectedDebugAndroidTest`
+3. Build the unsigned APK: `mise x -- ./gradlew assembleRelease`
+4. Sign it: `scripts/sign-release.sh ~/.android-keys/strum-meter.jks`. The script asks for the passwords.
+   The output is in `build/release/`: the APK and `SHA256SUMS`.
+5. Test the signed APK on a real phone: `adb install -r build/release/strum-meter-<version>.apk`
+6. Publish:
+
+   ```bash
+   gh release create v<version> build/release/strum-meter-<version>.apk build/release/SHA256SUMS \
+     --title "Strum Meter <version>" --notes-file <release notes>
+   ```
+
+Releases are immutable: after the release is published, nobody can change its files or move its tag.
+
+The first key was made with:
+
+```bash
+mkdir -p ~/.android-keys
+mise x -- keytool -genkeypair -v -keystore ~/.android-keys/strum-meter.jks \
+  -alias release -keyalg RSA -keysize 4096 -validity 10000
+```
 
 ## Add a language
 

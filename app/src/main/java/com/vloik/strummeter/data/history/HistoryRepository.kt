@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 interface HistoryRepository {
-    /** All sessions, the newest first. */
+    /** All sessions with at least [MIN_SAMPLES_TO_SHOW] samples, the newest first. */
     val sessions: Flow<List<SessionSummary>>
 
     /** Null if there is no session with this ID. */
@@ -24,7 +24,9 @@ class RoomHistoryRepository(private val database: HistoryDatabase) : HistoryRepo
     private val dao = database.historyDao()
 
     override val sessions: Flow<List<SessionSummary>> = dao.sessionsWithSamples().map { list ->
-        list.mapNotNull { it.toDetail()?.summary }
+        list.mapNotNull { it.toDetail() }
+            .filter { it.samples.size >= MIN_SAMPLES_TO_SHOW }
+            .map { it.summary }
     }
 
     override fun session(id: Long): Flow<SessionDetail?> = dao.sessionWithSamples(id).map { it?.toDetail() }

@@ -13,6 +13,12 @@ import kotlin.time.Duration.Companion.minutes
  */
 val SESSION_GAP = 15.minutes
 
+/**
+ * The list shows a session only from this number of samples. One sample has no duration and no change,
+ * for example "60 % → 60 % · 1 min". The second sample comes after about 2 minutes.
+ */
+const val MIN_SAMPLES_TO_SHOW = 2
+
 /** The app deletes sessions that are older than this. */
 val HISTORY_RETENTION = 90.days
 
