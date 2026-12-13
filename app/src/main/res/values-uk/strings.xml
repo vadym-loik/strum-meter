@@ -8,6 +8,7 @@
     <string name="temperature">Температура</string>
     <string name="level">Заряд</string>
     <string name="time_to_level">До %d %%</string>
+    <string name="time_to_full">До повного заряду</string>
     <string name="duration_minutes">%d хв</string>
     <string name="duration_hours_minutes">%1$d год %2$d хв</string>
 
@@ -44,6 +45,7 @@
     <string name="edit">Змінити</string>
     <string name="save">Зберегти</string>
     <string name="cancel">Скасувати</string>
+    <string name="enter_design_capacity">Натисніть, щоб ввести номінальну ємність батареї.</string>
     <string name="design_capacity_hint">Знайдіть її в характеристиках телефону. Залиште поле порожнім, щоб видалити значення.</string>
     <string name="design_capacity_error">Введіть число від %1$d до %2$d.</string>
     <string name="capacity_note">Ємність — це оцінка за лічильником заряду. Вона з\'являється, коли рівень заряду %1$d %% або більше. Здоров\'я — це оцінена ємність, поділена на номінальну.</string>

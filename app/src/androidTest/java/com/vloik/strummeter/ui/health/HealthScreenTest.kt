@@ -1,8 +1,10 @@
 package com.vloik.strummeter.ui.health
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,6 +16,7 @@ import com.vloik.strummeter.R
 import com.vloik.strummeter.data.BatteryHealth
 import com.vloik.strummeter.data.DESIGN_CAPACITY_RANGE_MAH
 import com.vloik.strummeter.data.HealthStatus
+import com.vloik.strummeter.ui.components.NO_VALUE
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.StrumTheme
 import org.junit.Assert.assertEquals
@@ -67,6 +70,25 @@ class HealthScreenTest {
 
         listOf("92 %", "4620 mAh", "5000 mAh", context.getString(R.string.health_good), "312", "Li-ion")
             .forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test
+    fun withoutDesignCapacityTheHealthCardAsksForIt() {
+        showScreen(HealthUiState(health = health, designCapacityMah = null))
+
+        composeRule.onNodeWithText(context.getString(R.string.enter_design_capacity)).performClick()
+
+        // The tap opens the dialog with the input field.
+        composeRule.onNode(hasSetTextAction()).assertIsDisplayed()
+    }
+
+    @Test
+    fun withDesignCapacityButNoEstimateTheHealthCardShowsADash() {
+        showScreen(HealthUiState(health = health.copy(estimatedCapacityMah = null), designCapacityMah = 5000))
+
+        composeRule.onAllNodesWithText(context.getString(R.string.enter_design_capacity)).assertCountEquals(0)
+        // One dash for the health, one for the estimated capacity.
+        composeRule.onAllNodesWithText(NO_VALUE).assertCountEquals(2)
     }
 
     @Test

@@ -85,7 +85,7 @@ class MeterScreenTest {
 
         composeRule.onNodeWithText(context.getString(R.string.time_to_level, 80)).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.duration_minutes, 25L)).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.time_to_level, 100)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.time_to_full)).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.duration_hours_minutes, 1L, 10L)).assertIsDisplayed()
     }
 

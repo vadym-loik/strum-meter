@@ -4,7 +4,10 @@ import kotlin.math.roundToLong
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** Estimated times to 80 % and to 100 %. Null means "no estimate". */
+/**
+ * Estimated times to 80 % and until the battery is full. Null means "no estimate".
+ * "Full" is the target of Android: with a charge limit (for example 80 %), Android counts the time to the limit.
+ */
 data class ChargeTimes(val toEightyPercent: Duration?, val toFull: Duration?) {
     companion object {
         val NONE = ChargeTimes(toEightyPercent = null, toFull = null)
@@ -14,8 +17,9 @@ data class ChargeTimes(val toEightyPercent: Duration?, val toFull: Duration?) {
 /**
  * Estimates the times to 80 % and to 100 % while the phone charges.
  *
- * For 100 %, the estimate of Android comes first, because Android knows that charging
- * slows down near the end. Our own estimate is for a constant current, so it is too short above 80 %.
+ * For "full", the estimate of Android comes first, because Android knows that charging slows down
+ * near the end, and it knows the charge limit of the phone. Our own estimate is for a constant current
+ * to 100 %, so it is too short above 80 %, and it does not know the charge limit.
  */
 fun estimateChargeTimes(reading: BatteryReading, averageCurrentMa: Float): ChargeTimes {
     if (reading.status != ChargeStatus.CHARGING) return ChargeTimes.NONE

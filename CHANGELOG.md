@@ -10,13 +10,13 @@ The first release.
 - Current, voltage, temperature, and battery level. The current has a minus sign when the phone discharges.
 - The charging state and the power source (charger, USB, wireless, dock).
 - A graph of the power for the last minute.
-- The estimated time to 80 % and to 100 %.
+- The estimated time to 80 % and until full. "Full" follows the charge limit of the phone, for example 80 %.
 - A two-column layout in landscape.
 
 ### Battery health
 
 - The health status, the estimated capacity, the charge cycles (Android 14+), and the battery technology.
-- Type the design capacity from the phone specifications to see the health in percent.
+- Type the design capacity from the phone specifications to see the health in percent. A tap on the health card opens the input.
 
 ### Alerts
 

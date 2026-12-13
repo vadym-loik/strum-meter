@@ -14,7 +14,7 @@
 - **Charging state:** charging, discharging, full, or not charging.
 - **Power source:** charger, USB, wireless, or dock.
 - **Live graph:** the charging power for the last minute.
-- **Time to 80 % and 100 %:** estimates while the phone charges.
+- **Time to 80 % and until full:** estimates while the phone charges. "Full" follows the charge limit of the phone, for example 80 %.
 - **Battery health:** a separate screen with the health status, the estimated capacity, the charge cycles (Android 14+), and the technology. The user can type the design capacity from the phone specifications. Then the app shows the health in percent.
 - **Alerts:** a notification when the battery reaches a level (50–100 %, default 80 %), and when the battery gets hot while it charges (35–50 °C, default 40 °C). The app checks the battery in the background, also when it is closed.
 - **Charge history:** a list of the charging sessions of the last 90 days, with the levels, the duration, the charged mAh, and the maximum power. A tap on a session shows its power and level graphs.
@@ -192,16 +192,18 @@ Android must report the current in microamps, with a positive value when the pho
 
 `BatteryMath.kt` corrects both problems. The values are estimates from the phone sensors. Use them to compare chargers and cables, not as laboratory measurements.
 
-### Time to 80 % and 100 %
+### Time to 80 % and until full
 
 - The app reads the charge in the battery (`BATTERY_PROPERTY_CHARGE_COUNTER`). It divides this charge by the level to get the charge for each percent.
 - It divides the missing charge by the average current of the last 30 seconds. The average keeps the estimate stable.
-- Phones charge more slowly above about 80 %. So for 100 %, the app uses the estimate of Android first (Android 9+). If Android has no estimate, the app uses its own estimate, which is then too short.
+- For "until full", the app uses the estimate of Android first (Android 9+). Android knows that phones charge more slowly above about 80 %, and it knows the charge limit of the phone. With a limit, for example "Limit to 80 %" on a Pixel, "until full" means until the limit, and the two times can be the same.
+- If Android has no estimate, the app uses its own estimate to 100 %. This estimate is too short, and it does not know the charge limit.
+- The time to 80 % is never longer than the time until full.
 - The app shows `—` when it has no estimate: the phone does not charge, the level is at the target already, or the phone does not report the charge.
 
 ### Battery health
 
-- Android does not give the design capacity or the health percent to normal apps. So the user types the design capacity from the phone specifications.
+- Android does not give the design capacity or the health percent to normal apps. So the user types the design capacity from the phone specifications (for example, Pixel 10 Pro XL: typical 5200 mAh). Until then, the health card asks for it.
 - The estimated capacity is the charge in the battery divided by the level. At a low level, a small error in the level gives a large error in the capacity. So the app shows the capacity only from 20 %.
 - Health = estimated capacity ÷ design capacity. A new battery can show more than 100 %.
 

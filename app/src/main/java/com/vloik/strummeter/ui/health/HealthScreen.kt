@@ -84,7 +84,7 @@ fun HealthScreen(
 @Composable
 private fun HealthContent(health: BatteryHealth, state: HealthUiState, onEditDesignCapacity: () -> Unit) {
     val flag = StrumTheme.flag
-    StatCard(stringResource(R.string.health_percent), state.healthPercent?.let { "$it %" } ?: NO_VALUE, flag.accent)
+    HealthPercentCard(state.healthPercent, hasDesignCapacity = state.designCapacityMah != null, onEditDesignCapacity)
     // The same height for both cards in a row, also when one card has a button.
     Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         val cardModifier = Modifier.weight(1f).fillMaxHeight()
@@ -98,6 +98,29 @@ private fun HealthContent(health: BatteryHealth, state: HealthUiState, onEditDes
     }
     StatCard(stringResource(R.string.technology), health.technology ?: NO_VALUE, flag.accent)
     Text(stringResource(R.string.capacity_note, MIN_LEVEL_FOR_CAPACITY), color = TextMuted, style = MaterialTheme.typography.bodySmall)
+}
+
+/**
+ * Without a design capacity, the card tells the user what to do, and a tap opens the dialog.
+ * With a design capacity but no estimate (level below 20 %), the card shows a dash.
+ */
+@Composable
+private fun HealthPercentCard(healthPercent: Int?, hasDesignCapacity: Boolean, onEditDesignCapacity: () -> Unit) {
+    val accent = StrumTheme.flag.accent
+    val label = stringResource(R.string.health_percent)
+    if (hasDesignCapacity) {
+        StatCard(label, healthPercent?.let { "$it %" } ?: NO_VALUE, accent)
+        return
+    }
+    NeonCard(accent = accent, onClick = onEditDesignCapacity) {
+        Text(label, color = TextMuted, style = MaterialTheme.typography.labelMedium)
+        Text(
+            text = stringResource(R.string.enter_design_capacity),
+            color = accent,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
 }
 
 @Composable
