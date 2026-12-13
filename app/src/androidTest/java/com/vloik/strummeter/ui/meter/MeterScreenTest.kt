@@ -1,16 +1,20 @@
 package com.vloik.strummeter.ui.meter
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.vloik.strummeter.R
 import com.vloik.strummeter.data.BatteryReading
 import com.vloik.strummeter.data.ChargeStatus
+import com.vloik.strummeter.data.ChargeTimes
 import com.vloik.strummeter.data.PowerSource
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.StrumTheme
@@ -18,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.time.Duration.Companion.minutes
 
 /** Tests the meter screen with fixed data, so the results do not depend on the phone battery. */
 @RunWith(AndroidJUnit4::class)
@@ -63,11 +68,31 @@ class MeterScreenTest {
     fun showsTheBatteryValues() {
         showScreen(MeterUiState(latest = reading(), powerHistory = listOf(10f, 12f)))
 
-        composeRule.onNodeWithText("3150 mA").assertIsDisplayed()
         // The app formats the numbers in the phone language, for example "4.21" or "4,21".
-        composeRule.onNodeWithText("%.2f V".format(4.21f)).assertIsDisplayed()
-        composeRule.onNodeWithText("%.1f °C".format(33.4f)).assertIsDisplayed()
-        composeRule.onNodeWithText("63 %").assertIsDisplayed()
+        listOf("3150 mA", "%.2f V".format(4.21f), "%.1f °C".format(33.4f), "63 %")
+            .forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test
+    fun showsTheChargeTimes() {
+        showScreen(
+            MeterUiState(
+                latest = reading(),
+                chargeTimes = ChargeTimes(toEightyPercent = 25.minutes, toFull = 70.minutes),
+            ),
+        )
+
+        composeRule.onNodeWithText(context.getString(R.string.time_to_level, 80)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.duration_minutes, 25L)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.time_to_level, 100)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.duration_hours_minutes, 1L, 10L)).assertIsDisplayed()
+    }
+
+    @Test
+    fun chargeTimesShowADashWithoutAnEstimate() {
+        showScreen(MeterUiState(latest = reading(), chargeTimes = ChargeTimes.NONE))
+
+        composeRule.onAllNodesWithText(NO_VALUE).assertCountEquals(2)
     }
 
     @Test

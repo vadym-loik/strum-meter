@@ -11,6 +11,7 @@
 - **Charging state:** charging, discharging, full, or not charging.
 - **Power source:** charger, USB, wireless, or dock.
 - **Live graph:** the charging power for the last minute.
+- **Time to 80 % and 100 %:** estimates while the phone charges.
 - **Languages:** English, Ukrainian, and French. The user can select the language in the app, or follow the phone language.
 - **Flag themes:** the colors change with the language:
 
@@ -24,7 +25,6 @@
 
 - Charge history and session replay
 - Battery health and capacity
-- Time to 80 % and 100 %
 - Battery level alerts
 - Home screen widgets
 - Always-on charging screen
@@ -85,6 +85,7 @@ app/src/main/java/com/vloik/strummeter/
 ├── data/                            Reads the battery.
 │   ├── BatteryReading.kt            One snapshot of the battery state.
 │   ├── BatteryMath.kt               Fixes the unit and the sign of the current.
+│   ├── ChargeTime.kt                Estimates the time to 80 % and 100 %.
 │   ├── BatteryRepository.kt         Interface for the battery data.
 │   └── AndroidBatteryRepository.kt  Android implementation, one reading per second.
 ├── language/                        In-app language selection.
@@ -99,7 +100,8 @@ app/src/main/java/com/vloik/strummeter/
         ├── MeterScreen.kt           Screen layout.
         ├── NeonGauge.kt             Round neon gauge.
         ├── LiveGraph.kt             Neon line graph.
-        └── CurrentFormat.kt         Formats the current with a sign.
+        ├── CurrentFormat.kt         Formats the current with a sign.
+        └── DurationText.kt          Formats an estimated time, for example "1 h 10 min".
 ```
 
 The app has three layers:
@@ -116,6 +118,13 @@ Android must report the current in microamps, with a positive value when the pho
 - Some phones flip the sign.
 
 `BatteryMath.kt` corrects both problems. The values are estimates from the phone sensors. Use them to compare chargers and cables, not as laboratory measurements.
+
+### Time to 80 % and 100 %
+
+- The app reads the charge in the battery (`BATTERY_PROPERTY_CHARGE_COUNTER`). It divides this charge by the level to get the charge for each percent.
+- It divides the missing charge by the average current of the last 30 seconds. The average keeps the estimate stable.
+- Phones charge more slowly above about 80 %. So for 100 %, the app uses the estimate of Android first (Android 9+). If Android has no estimate, the app uses its own estimate, which is then too short.
+- The app shows `—` when it has no estimate: the phone does not charge, the level is at the target already, or the phone does not report the charge.
 
 ## Add a language
 

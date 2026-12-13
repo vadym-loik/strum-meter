@@ -4,9 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.Build
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Reads the battery from the sticky ACTION_BATTERY_CHANGED intent and from BatteryManager. */
 class AndroidBatteryRepository(private val context: Context) : BatteryRepository {
@@ -28,6 +31,8 @@ class AndroidBatteryRepository(private val context: Context) : BatteryRepository
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
         val rawCurrent = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+        // Phones that do not support the property give 0 or Int.MIN_VALUE.
+        val chargeCounter = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
 
         return BatteryReading(
             levelPercent = level * 100f / scale,
@@ -37,7 +42,15 @@ class AndroidBatteryRepository(private val context: Context) : BatteryRepository
             status = status,
             source = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0).toPowerSource(),
             timestampMs = System.currentTimeMillis(),
+            chargeCounterUah = chargeCounter.takeIf { it > 0 },
+            systemTimeToFull = systemTimeToFull(),
         )
+    }
+
+    /** Android 9+ can estimate the time to 100 %. It gives -1 when it has no estimate. */
+    private fun systemTimeToFull(): Duration? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        return batteryManager.computeChargeTimeRemaining().takeIf { it > 0 }?.milliseconds
     }
 }
 

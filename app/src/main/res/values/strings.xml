@@ -8,6 +8,10 @@
     <string name="voltage">Voltage</string>
     <string name="temperature">Temperature</string>
     <string name="level">Level</string>
+    <!-- The time until the battery reaches the level, for example "To 80 %". -->
+    <string name="time_to_level">To %d %%</string>
+    <string name="duration_minutes">%d min</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
 
     <string name="status_charging">Charging</string>
     <string name="status_discharging">Discharging</string>

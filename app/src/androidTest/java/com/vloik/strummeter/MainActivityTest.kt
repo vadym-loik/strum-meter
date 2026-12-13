@@ -70,7 +70,9 @@ class MainActivityTest {
         }
 
         composeRule.waitUntilAtLeastOneExists(hasText(context.getString(R.string.power_last_minute)), TIMEOUT_MS)
-        listOf(R.string.power, R.string.current, R.string.voltage, R.string.temperature, R.string.level, R.string.power_last_minute)
-            .forEach { composeRule.onNodeWithText(context.getString(it)).assertIsDisplayed() }
+        val labels = listOf(R.string.power, R.string.current, R.string.voltage, R.string.temperature, R.string.level, R.string.power_last_minute)
+            .map { context.getString(it) } +
+            listOf(80, 100).map { context.getString(R.string.time_to_level, it) }
+        labels.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
     }
 }

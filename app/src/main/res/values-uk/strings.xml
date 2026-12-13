@@ -7,6 +7,9 @@
     <string name="voltage">Напруга</string>
     <string name="temperature">Температура</string>
     <string name="level">Заряд</string>
+    <string name="time_to_level">До %d %%</string>
+    <string name="duration_minutes">%d хв</string>
+    <string name="duration_hours_minutes">%1$d год %2$d хв</string>
 
     <string name="status_charging">Заряджається</string>
     <string name="status_discharging">Розряджається</string>

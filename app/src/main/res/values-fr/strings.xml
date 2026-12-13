@@ -7,6 +7,9 @@
     <string name="voltage">Tension</string>
     <string name="temperature">Température</string>
     <string name="level">Niveau</string>
+    <string name="time_to_level">Jusqu\'à %d %%</string>
+    <string name="duration_minutes">%d min</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
 
     <string name="status_charging">En charge</string>
     <string name="status_discharging">Décharge</string>

@@ -35,12 +35,14 @@ import androidx.compose.ui.unit.sp
 import com.vloik.strummeter.R
 import com.vloik.strummeter.data.BatteryReading
 import com.vloik.strummeter.data.ChargeStatus
+import com.vloik.strummeter.data.ChargeTimes
 import com.vloik.strummeter.data.PowerSource
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.NightBackground
 import com.vloik.strummeter.ui.theme.NightSurface
 import com.vloik.strummeter.ui.theme.StrumTheme
 import com.vloik.strummeter.ui.theme.TextMuted
+import kotlin.time.Duration.Companion.minutes
 
 /** Most phones charge below this power. The gauge is full at this value. */
 private const val GAUGE_MAX_WATTS = 100f
@@ -69,8 +71,8 @@ fun MeterScreen(
         val reading = state.latest
         when {
             reading == null -> WaitingLayout(onLanguageClick)
-            maxWidth > maxHeight -> TwoColumnLayout(reading, state.powerHistory, onLanguageClick)
-            else -> OneColumnLayout(reading, state.powerHistory, onLanguageClick)
+            maxWidth > maxHeight -> TwoColumnLayout(reading, state.chargeTimes, state.powerHistory, onLanguageClick)
+            else -> OneColumnLayout(reading, state.chargeTimes, state.powerHistory, onLanguageClick)
         }
     }
 }
@@ -88,7 +90,12 @@ private fun WaitingLayout(onLanguageClick: () -> Unit) {
 }
 
 @Composable
-private fun OneColumnLayout(reading: BatteryReading, powerHistory: List<Float>, onLanguageClick: () -> Unit) {
+private fun OneColumnLayout(
+    reading: BatteryReading,
+    chargeTimes: ChargeTimes,
+    powerHistory: List<Float>,
+    onLanguageClick: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
@@ -99,13 +106,22 @@ private fun OneColumnLayout(reading: BatteryReading, powerHistory: List<Float>, 
         Header(onLanguageClick)
         StatusChip(reading.status, reading.source)
         PowerGauge(reading, Modifier.fillMaxWidth(0.85f))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TimeToEightyCard(chargeTimes, Modifier.weight(1f))
+            TimeToFullCard(chargeTimes, Modifier.weight(1f))
+        }
         StatGrid(reading)
         PowerGraphCard(powerHistory, Modifier.height(GraphCardHeight))
     }
 }
 
 @Composable
-private fun TwoColumnLayout(reading: BatteryReading, powerHistory: List<Float>, onLanguageClick: () -> Unit) {
+private fun TwoColumnLayout(
+    reading: BatteryReading,
+    chargeTimes: ChargeTimes,
+    powerHistory: List<Float>,
+    onLanguageClick: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -117,9 +133,19 @@ private fun TwoColumnLayout(reading: BatteryReading, powerHistory: List<Float>, 
         ) {
             Header(onLanguageClick)
             StatusChip(reading.status, reading.source)
-            // The gauge is square. The box lets it use the free width or height, whichever is smaller.
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                PowerGauge(reading)
+            Row(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // The gauge is square. The box lets it use the free width or height, whichever is smaller.
+                Box(modifier = Modifier.weight(1.2f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    PowerGauge(reading)
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TimeToEightyCard(chargeTimes)
+                    TimeToFullCard(chargeTimes)
+                }
             }
         }
         Column(
@@ -130,6 +156,26 @@ private fun TwoColumnLayout(reading: BatteryReading, powerHistory: List<Float>, 
             PowerGraphCard(powerHistory, Modifier.weight(1f))
         }
     }
+}
+
+@Composable
+private fun TimeToEightyCard(chargeTimes: ChargeTimes, modifier: Modifier = Modifier) {
+    StatCard(
+        label = stringResource(R.string.time_to_level, 80),
+        value = durationText(chargeTimes.toEightyPercent),
+        accent = StrumTheme.flag.primary,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun TimeToFullCard(chargeTimes: ChargeTimes, modifier: Modifier = Modifier) {
+    StatCard(
+        label = stringResource(R.string.time_to_level, 100),
+        value = durationText(chargeTimes.toFull),
+        accent = StrumTheme.flag.accent,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -208,20 +254,20 @@ private fun StatGrid(reading: BatteryReading) {
     val flag = StrumTheme.flag
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard(R.string.current, formatCurrentMa(reading.currentMa), flag.accent, Modifier.weight(1f))
-            StatCard(R.string.voltage, "%.2f V".format(reading.voltageMv / 1000f), flag.primary, Modifier.weight(1f))
+            StatCard(stringResource(R.string.current), formatCurrentMa(reading.currentMa), flag.accent, Modifier.weight(1f))
+            StatCard(stringResource(R.string.voltage), "%.2f V".format(reading.voltageMv / 1000f), flag.primary, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard(R.string.temperature, "%.1f °C".format(reading.temperatureC), flag.primary, Modifier.weight(1f))
-            StatCard(R.string.level, "%.0f %%".format(reading.levelPercent), flag.accent, Modifier.weight(1f))
+            StatCard(stringResource(R.string.temperature), "%.1f °C".format(reading.temperatureC), flag.primary, Modifier.weight(1f))
+            StatCard(stringResource(R.string.level), "%.0f %%".format(reading.levelPercent), flag.accent, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun StatCard(@StringRes label: Int, value: String, accent: Color, modifier: Modifier = Modifier) {
+private fun StatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
     NeonCard(accent = accent, modifier = modifier) {
-        Text(stringResource(label), color = TextMuted, style = MaterialTheme.typography.labelMedium)
+        Text(label, color = TextMuted, style = MaterialTheme.typography.labelMedium)
         Text(value, color = accent, fontSize = 24.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -292,6 +338,7 @@ private fun MeterScreenPreview(flag: FlagTheme) {
                     timestampMs = 0,
                 ),
                 powerHistory = List(40) { 10f + (it % 7) },
+                chargeTimes = ChargeTimes(toEightyPercent = 12.minutes, toFull = 47.minutes),
             ),
             onLanguageClick = {},
         )
