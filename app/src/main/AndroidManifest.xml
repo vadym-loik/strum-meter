@@ -5,6 +5,14 @@
     <!-- Android 13+: the app asks for it only when the user turns on the alerts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!--
+        WorkManager adds a foreground service for long work. The app never calls setForeground(),
+        so it does not need the service or its permission (least privilege).
+    -->
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -19,6 +27,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:node="remove" />
 
         <!-- On Android 8-12, AppCompat saves the language that the user selects in the app. -->
         <service
