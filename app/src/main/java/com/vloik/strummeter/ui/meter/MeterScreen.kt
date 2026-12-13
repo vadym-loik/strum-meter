@@ -41,7 +41,6 @@ import com.vloik.strummeter.ui.theme.NightBackground
 import com.vloik.strummeter.ui.theme.NightSurface
 import com.vloik.strummeter.ui.theme.StrumTheme
 import com.vloik.strummeter.ui.theme.TextMuted
-import kotlin.math.abs
 
 /** Most phones charge below this power. The gauge is full at this value. */
 private const val GAUGE_MAX_WATTS = 100f
@@ -209,7 +208,7 @@ private fun StatGrid(reading: BatteryReading) {
     val flag = StrumTheme.flag
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard(R.string.current, "${abs(reading.currentMa)} mA", flag.accent, Modifier.weight(1f))
+            StatCard(R.string.current, formatCurrentMa(reading.currentMa), flag.accent, Modifier.weight(1f))
             StatCard(R.string.voltage, "%.2f V".format(reading.voltageMv / 1000f), flag.primary, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

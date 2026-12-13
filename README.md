@@ -7,7 +7,7 @@
 ## Features
 
 - **Live power:** a neon gauge shows the charging power in watts.
-- **Live data:** current (mA), voltage (V), temperature (°C), and battery level (%).
+- **Live data:** current (mA), voltage (V), temperature (°C), and battery level (%). The current has a minus sign (`−900 mA`) when the phone discharges.
 - **Charging state:** charging, discharging, full, or not charging.
 - **Power source:** charger, USB, wireless, or dock.
 - **Live graph:** the charging power for the last minute.
@@ -95,7 +95,8 @@ app/src/main/java/com/vloik/strummeter/
         ├── MeterViewModel.kt        Keeps the latest reading and the graph history.
         ├── MeterScreen.kt           Screen layout.
         ├── NeonGauge.kt             Round neon gauge.
-        └── LiveGraph.kt             Neon line graph.
+        ├── LiveGraph.kt             Neon line graph.
+        └── CurrentFormat.kt         Formats the current with a sign.
 ```
 
 The app has three layers:
