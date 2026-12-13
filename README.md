@@ -150,10 +150,6 @@ Android must report the current in microamps, with a positive value when the pho
 
 The build makes the Android 13+ language list automatically from the `values-xx` folders.
 
-## Inspiration
-
-The features are inspired by [AmpereFlow](https://play.google.com/store/apps/details?id=com.androxus.batterymeter). Strum Meter is an independent project with its own design and code.
-
 ## License
 
 Copyright 2026 Vadym Loik
