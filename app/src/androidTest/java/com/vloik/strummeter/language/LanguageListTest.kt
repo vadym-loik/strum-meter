@@ -12,13 +12,12 @@ import com.vloik.strummeter.R
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.StrumTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class LanguageDialogTest {
+class LanguageListTest {
 
     @get:Rule
     val composeRule = createComposeRule()
@@ -27,28 +26,24 @@ class LanguageDialogTest {
 
     private fun AppLanguage.displayName() = nativeName ?: context.getString(R.string.system_default)
 
-    private fun showDialog(
-        selected: AppLanguage = AppLanguage.SYSTEM,
-        onSelect: (AppLanguage) -> Unit = {},
-        onDismiss: () -> Unit = {},
-    ) {
+    private fun showList(selected: AppLanguage = AppLanguage.SYSTEM, onSelect: (AppLanguage) -> Unit = {}) {
         composeRule.setContent {
             StrumTheme(FlagTheme.UKRAINE) {
-                LanguageDialog(selected, onSelect, onDismiss)
+                LanguageList(selected, onSelect)
             }
         }
     }
 
     @Test
     fun showsAllLanguages() {
-        showDialog()
+        showList()
 
         AppLanguage.entries.forEach { composeRule.onNodeWithText(it.displayName()).assertIsDisplayed() }
     }
 
     @Test
     fun marksOnlyTheSelectedLanguage() {
-        showDialog(selected = AppLanguage.FRENCH)
+        showList(selected = AppLanguage.FRENCH)
 
         AppLanguage.entries.forEach { language ->
             val node = composeRule.onNodeWithText(language.displayName())
@@ -57,22 +52,12 @@ class LanguageDialogTest {
     }
 
     @Test
-    fun clickOnALanguageSelectsIt() {
+    fun tapOnALanguageSelectsIt() {
         var selected: AppLanguage? = null
-        showDialog(onSelect = { selected = it })
+        showList(onSelect = { selected = it })
 
         composeRule.onNodeWithText(AppLanguage.UKRAINIAN.displayName()).performClick()
 
         assertEquals(AppLanguage.UKRAINIAN, selected)
-    }
-
-    @Test
-    fun closeButtonDismissesTheDialog() {
-        var dismissed = false
-        showDialog(onDismiss = { dismissed = true })
-
-        composeRule.onNodeWithText(context.getString(R.string.close)).performClick()
-
-        assertTrue(dismissed)
     }
 }

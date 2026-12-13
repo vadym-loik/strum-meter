@@ -18,11 +18,12 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
- * Connects the alerts screen to the ViewModel and to the notification permission.
+ * Connects the alerts section to the ViewModel and to the notification permission.
  * On Android 13+, the app asks for the permission when the user turns on the alerts.
+ * Shows nothing until the saved settings are loaded.
  */
 @Composable
-fun AlertsRoute(viewModel: AlertsViewModel, onBack: () -> Unit) {
+fun AlertsRoute(viewModel: AlertsViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var notificationsAllowed by remember { mutableStateOf(notificationsAllowed(context)) }
@@ -41,12 +42,13 @@ fun AlertsRoute(viewModel: AlertsViewModel, onBack: () -> Unit) {
         if (granted) settings?.let { viewModel.save(it.copy(enabled = true)) }
     }
 
-    AlertsScreen(
-        settings = settings,
+    val loaded = settings ?: return
+    AlertsSection(
+        settings = loaded,
         // Before the first request, the permission is also missing. Then the message would only confuse.
-        showNotificationsOff = !notificationsAllowed && (settings?.enabled == true || permissionRefused),
+        showNotificationsOff = !notificationsAllowed && (loaded.enabled || permissionRefused),
         onSettingsChange = { newSettings ->
-            val turnsOn = newSettings.enabled && settings?.enabled == false
+            val turnsOn = newSettings.enabled && !loaded.enabled
             if (turnsOn && !notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
@@ -54,7 +56,6 @@ fun AlertsRoute(viewModel: AlertsViewModel, onBack: () -> Unit) {
             }
         },
         onOpenNotificationSettings = { context.startActivity(notificationSettingsIntent(context)) },
-        onBack = onBack,
     )
 }
 

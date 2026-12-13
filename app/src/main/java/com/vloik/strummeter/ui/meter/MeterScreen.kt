@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,7 +37,6 @@ import com.vloik.strummeter.ui.components.NeonCard
 import com.vloik.strummeter.ui.components.durationText
 import com.vloik.strummeter.ui.components.StatCard
 import com.vloik.strummeter.ui.theme.FlagTheme
-import com.vloik.strummeter.ui.theme.NightBackground
 import com.vloik.strummeter.ui.theme.StrumTheme
 import com.vloik.strummeter.ui.theme.TextMuted
 import kotlin.time.Duration.Companion.minutes
@@ -56,16 +54,10 @@ private val GraphCardHeight = 200.dp
 @Composable
 fun MeterScreen(
     state: MeterUiState,
-    onMenuItemClick: (MeterMenuItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val header = @Composable { Header(onMenuItemClick) }
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .background(NightBackground)
-            .safeDrawingPadding(),
-    ) {
+    val header = @Composable { Title() }
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val reading = state.latest
         when {
             reading == null -> WaitingLayout(header)
@@ -201,14 +193,6 @@ private fun PowerGraphCard(powerHistory: List<Float>, modifier: Modifier) {
 }
 
 @Composable
-private fun Header(onMenuItemClick: (MeterMenuItem) -> Unit) {
-    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Title()
-        MeterMenu(onMenuItemClick, Modifier.align(Alignment.CenterEnd))
-    }
-}
-
-@Composable
 private fun Title() {
     Text(
         text = "STRUM METER",
@@ -309,7 +293,6 @@ private fun MeterScreenPreview(flag: FlagTheme) {
                 powerHistory = List(40) { 10f + (it % 7) },
                 chargeTimes = ChargeTimes(toEightyPercent = 12.minutes, toFull = 47.minutes),
             ),
-            onMenuItemClick = {},
         )
     }
 }

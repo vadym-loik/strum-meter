@@ -1,10 +1,8 @@
 package com.vloik.strummeter.ui.history
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -31,7 +29,6 @@ import com.vloik.strummeter.ui.components.ScreenHeader
 import com.vloik.strummeter.ui.components.SwitchCard
 import com.vloik.strummeter.ui.components.durationText
 import com.vloik.strummeter.ui.theme.FlagTheme
-import com.vloik.strummeter.ui.theme.NightBackground
 import com.vloik.strummeter.ui.theme.NightSurface
 import com.vloik.strummeter.ui.theme.StrumTheme
 import com.vloik.strummeter.ui.theme.TextMuted
@@ -44,21 +41,17 @@ fun HistoryScreen(
     onSessionClick: (Long) -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onDeleteAll: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val sessions = state.sessions
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(NightBackground)
-            .safeDrawingPadding(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item { ScreenHeader(stringResource(R.string.history), onBack) }
+        item { ScreenHeader(stringResource(R.string.history)) }
         item { SwitchCard(stringResource(R.string.record_history), state.enabled, onEnabledChange) }
         when {
             sessions == null -> Unit
@@ -143,7 +136,6 @@ private fun HistoryScreenPreview() {
             onSessionClick = {},
             onEnabledChange = {},
             onDeleteAll = {},
-            onBack = {},
         )
     }
 }

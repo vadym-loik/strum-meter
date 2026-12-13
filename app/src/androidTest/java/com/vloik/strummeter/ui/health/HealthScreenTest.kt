@@ -43,10 +43,10 @@ class HealthScreenTest {
     /** Every call of onSaveDesignCapacity. A list, because null is a valid value. */
     private val savedValues = mutableListOf<Int?>()
 
-    private fun showScreen(state: HealthUiState, onBack: () -> Unit = {}) {
+    private fun showScreen(state: HealthUiState) {
         composeRule.setContent {
             StrumTheme(FlagTheme.UKRAINE) {
-                HealthScreen(state, onBack, onSaveDesignCapacity = { savedValues += it })
+                HealthScreen(state, onSaveDesignCapacity = { savedValues += it })
             }
         }
     }
@@ -92,16 +92,6 @@ class HealthScreenTest {
     }
 
     @Test
-    fun backButtonCallsTheCallback() {
-        var back = false
-        showScreen(HealthUiState(health = health), onBack = { back = true })
-
-        composeRule.onNodeWithContentDescription(context.getString(R.string.back)).performClick()
-
-        assertTrue(back)
-    }
-
-    @Test
     fun validDesignCapacityIsSaved() {
         showScreen(HealthUiState(health = health))
 
@@ -117,6 +107,19 @@ class HealthScreenTest {
         openDialogAndSave("4-5.0,0")
 
         assertEquals(listOf<Int?>(4500), savedValues)
+    }
+
+    @Test
+    fun tapOnAPopularPhoneUsesItsCapacity() {
+        showScreen(HealthUiState(health = health))
+        val pixel = POPULAR_PHONES.single { it.name.contains("Pixel") }
+
+        composeRule.onNodeWithText(context.getString(R.string.edit)).performScrollTo().performClick()
+        composeRule.onNodeWithText(context.getString(R.string.design_capacity_instruction)).assertIsDisplayed()
+        composeRule.onNodeWithText(pixel.name).performScrollTo().performClick()
+        composeRule.onNodeWithText(context.getString(R.string.save)).performClick()
+
+        assertEquals(listOf<Int?>(pixel.typicalMah), savedValues)
     }
 
     @Test

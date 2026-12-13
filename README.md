@@ -15,10 +15,11 @@
 - **Power source:** charger, USB, wireless, or dock.
 - **Live graph:** the charging power for the last minute.
 - **Time to 80 % and until full:** estimates while the phone charges. "Full" follows the charge limit of the phone, for example 80 %.
-- **Battery health:** a separate screen with the health status, the estimated capacity, the charge cycles (Android 14+), and the technology. The user can type the design capacity from the phone specifications. Then the app shows the health in percent.
+- **Battery health:** a page with the health status, the estimated capacity, the charge cycles (Android 14+), and the technology. The user can type the design capacity from the phone specifications, or tap one of five popular phones. Then the app shows the health in percent.
 - **Alerts:** a notification when the battery reaches a level (50–100 %, default 80 %), and when the battery gets hot while it charges (35–50 °C, default 40 °C). The app checks the battery in the background, also when it is closed.
 - **Charge history:** a list of the charging sessions of the last 90 days, with the levels, the duration, the charged mAh, and the maximum power. A tap on a session shows its power and level graphs.
-- **Languages:** English, Ukrainian, and French. The user can select the language in the app, or follow the phone language.
+- **Four pages:** Charging, History, Battery, and Settings. Swipe left or right, or tap a dot at the top. Back goes to the first page.
+- **Languages:** English, Ukrainian, and French. The user can select the language on the Settings page, or follow the phone language.
 - **Flag themes:** the colors change with the language:
 
   | Language | Flag | Colors |
@@ -143,13 +144,15 @@ app/src/main/java/com/vloik/strummeter/
 │       └── HistorySettingsRepository.kt  Saves the "Record history" switch.
 ├── language/                        In-app language selection.
 │   ├── AppLanguage.kt               Available languages. Reads and applies the choice.
-│   └── LanguageDialog.kt            The language dialog.
+│   └── LanguageList.kt              The list of languages on the settings page.
 └── ui/
-    ├── StrumApp.kt                  The back stack of screens.
+    ├── StrumApp.kt                  The back stack: the pages, and a session on top of them.
+    ├── AppPages.kt                  The four pages with the swipe, and the dots at the top.
     ├── components/                  Parts that several screens use.
     │   ├── Cards.kt                 Neon cards.
     │   ├── ScreenHeader.kt          Back arrow and title of a second-level screen.
     │   ├── SwitchCard.kt            A card with a label and a switch.
+    │   ├── PageIndicator.kt         The dots that show the current page.
     │   └── DurationText.kt          Formats a time, for example "1 h 10 min".
     ├── theme/
     │   ├── FlagTheme.kt             Flag colors, and the flag for each language.
@@ -157,7 +160,6 @@ app/src/main/java/com/vloik/strummeter/
     ├── meter/                       The main screen.
     │   ├── MeterViewModel.kt        Keeps the latest reading and the graph history.
     │   ├── MeterScreen.kt           Screen layout.
-    │   ├── MeterMenu.kt             The "more options" menu.
     │   ├── NeonGauge.kt             Round neon gauge.
     │   ├── LiveGraph.kt             Neon line graph.
     │   └── CurrentFormat.kt         Formats the current with a sign.
@@ -165,11 +167,14 @@ app/src/main/java/com/vloik/strummeter/
     │   ├── HealthViewModel.kt       Combines the health data and the design capacity.
     │   ├── HealthScreen.kt          Screen layout.
     │   ├── DesignCapacityDialog.kt  The dialog for the design capacity.
-    │   └── CapacityInput.kt         Checks the text that the user types.
-    ├── alerts/                      The alerts settings screen.
+    │   ├── CapacityInput.kt         Checks the text that the user types.
+    │   └── PopularPhones.kt         Five popular phones and their capacities, for the dialog.
+    ├── settings/
+    │   └── SettingsScreen.kt        The settings page: the alerts and the language.
+    ├── alerts/                      The alerts section of the settings page.
     │   ├── AlertsViewModel.kt       Saves the settings and checks again.
     │   ├── AlertsRoute.kt           Asks for the notification permission.
-    │   └── AlertsScreen.kt          Screen layout.
+    │   └── AlertsSection.kt         Layout of the section.
     └── history/                     The history screen and the session screen.
         ├── HistoryViewModel.kt      Gives the sessions. Turns the history on or off, and deletes it.
         ├── HistoryScreen.kt         The list of sessions.

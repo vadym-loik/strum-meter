@@ -50,7 +50,6 @@ class HistoryScreenTest {
                     onSessionClick = { clickedSessions += it },
                     onEnabledChange = { enabledChanges += it },
                     onDeleteAll = { deleted = true },
-                    onBack = {},
                 )
             }
         }

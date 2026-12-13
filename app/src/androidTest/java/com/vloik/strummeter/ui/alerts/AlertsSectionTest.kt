@@ -26,7 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class AlertsScreenTest {
+class AlertsSectionTest {
 
     @get:Rule
     val composeRule = createComposeRule()
@@ -36,18 +36,17 @@ class AlertsScreenTest {
     private val changes = mutableListOf<AlertSettings>()
 
     private fun showScreen(
-        settings: AlertSettings?,
+        settings: AlertSettings,
         showNotificationsOff: Boolean = false,
         onOpenNotificationSettings: () -> Unit = {},
     ) {
         composeRule.setContent {
             StrumTheme(FlagTheme.UKRAINE) {
-                AlertsScreen(
+                AlertsSection(
                     settings = settings,
                     showNotificationsOff = showNotificationsOff,
                     onSettingsChange = { changes += it },
                     onOpenNotificationSettings = onOpenNotificationSettings,
-                    onBack = {},
                 )
             }
         }
@@ -124,13 +123,5 @@ class AlertsScreenTest {
         showScreen(AlertSettings(), showNotificationsOff = false)
 
         composeRule.onAllNodesWithText(context.getString(R.string.notifications_off)).assertCountEquals(0)
-    }
-
-    @Test
-    fun onlyTheHeaderBeforeTheSettingsAreLoaded() {
-        showScreen(settings = null)
-
-        composeRule.onNodeWithText(context.getString(R.string.alerts)).assertIsDisplayed()
-        composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
     }
 }

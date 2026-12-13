@@ -1,13 +1,7 @@
 package com.vloik.strummeter.ui.alerts
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -27,10 +21,8 @@ import com.vloik.strummeter.data.ALERT_LEVEL_RANGE_PERCENT
 import com.vloik.strummeter.data.ALERT_TEMPERATURE_RANGE_C
 import com.vloik.strummeter.data.AlertSettings
 import com.vloik.strummeter.ui.components.NeonCard
-import com.vloik.strummeter.ui.components.ScreenHeader
 import com.vloik.strummeter.ui.components.SwitchCard
 import com.vloik.strummeter.ui.theme.FlagTheme
-import com.vloik.strummeter.ui.theme.NightBackground
 import com.vloik.strummeter.ui.theme.StrumTheme
 import com.vloik.strummeter.ui.theme.TextMuted
 import kotlin.math.roundToInt
@@ -39,30 +31,18 @@ import kotlin.math.roundToInt
 private const val LEVEL_STEP_PERCENT = 5
 
 /**
- * The alerts settings. [settings] is null until the saved settings are loaded.
+ * The alerts part of the settings page.
  * [showNotificationsOff] shows a message with a button to the system settings.
  */
 @Composable
-fun AlertsScreen(
-    settings: AlertSettings?,
+fun AlertsSection(
+    settings: AlertSettings,
     showNotificationsOff: Boolean,
     onSettingsChange: (AlertSettings) -> Unit,
     onOpenNotificationSettings: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(NightBackground)
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        ScreenHeader(stringResource(R.string.alerts), onBack)
-        if (settings == null) return@Column
-
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SwitchCard(
             label = stringResource(R.string.alerts_enable),
             checked = settings.enabled,
@@ -129,14 +109,13 @@ private fun LimitCard(
 
 @Preview
 @Composable
-private fun AlertsScreenPreview() {
+private fun AlertsSectionPreview() {
     StrumTheme(FlagTheme.UKRAINE) {
-        AlertsScreen(
+        AlertsSection(
             settings = AlertSettings(enabled = true),
             showNotificationsOff = true,
             onSettingsChange = {},
             onOpenNotificationSettings = {},
-            onBack = {},
         )
     }
 }

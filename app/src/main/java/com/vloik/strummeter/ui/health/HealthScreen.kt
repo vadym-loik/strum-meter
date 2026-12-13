@@ -1,7 +1,6 @@
 package com.vloik.strummeter.ui.health
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +35,6 @@ import com.vloik.strummeter.ui.components.NeonCard
 import com.vloik.strummeter.ui.components.ScreenHeader
 import com.vloik.strummeter.ui.components.StatCard
 import com.vloik.strummeter.ui.theme.FlagTheme
-import com.vloik.strummeter.ui.theme.NightBackground
 import com.vloik.strummeter.ui.theme.StrumTheme
 import com.vloik.strummeter.ui.theme.TextMuted
 
@@ -45,7 +42,6 @@ import com.vloik.strummeter.ui.theme.TextMuted
 @Composable
 fun HealthScreen(
     state: HealthUiState,
-    onBack: () -> Unit,
     onSaveDesignCapacity: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -54,13 +50,11 @@ fun HealthScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(NightBackground)
-            .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ScreenHeader(stringResource(R.string.battery_health), onBack)
+        ScreenHeader(stringResource(R.string.battery_health))
         val health = state.health
         if (health == null) {
             Text(stringResource(R.string.waiting_for_data), color = TextMuted)
@@ -162,7 +156,6 @@ private fun HealthScreenPreview() {
                 ),
                 designCapacityMah = 5000,
             ),
-            onBack = {},
             onSaveDesignCapacity = {},
         )
     }

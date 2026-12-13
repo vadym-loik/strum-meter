@@ -25,7 +25,6 @@
     <string name="source_none">Батарея</string>
     <string name="language">Мова</string>
     <string name="system_default">Як у системі</string>
-    <string name="close">Закрити</string>
 
     <!-- Battery health screen -->
     <string name="battery_health">Стан батареї</string>
@@ -46,12 +45,13 @@
     <string name="save">Зберегти</string>
     <string name="cancel">Скасувати</string>
     <string name="enter_design_capacity">Натисніть, щоб ввести номінальну ємність батареї.</string>
-    <string name="design_capacity_hint">Знайдіть її в характеристиках телефону. Залиште поле порожнім, щоб видалити значення.</string>
+    <string name="design_capacity_hint">Залиште поле порожнім, щоб видалити значення.</string>
+    <string name="design_capacity_instruction">Android не повідомляє застосункам номінальну ємність батареї, тому введіть її вручну. Знайдіть ємність акумулятора (типову, у mAh) у характеристиках вашого телефону на сайті виробника.</string>
+    <string name="popular_phones">Популярні телефони (натисніть, щоб використати значення)</string>
     <string name="design_capacity_error">Введіть число від %1$d до %2$d.</string>
     <string name="capacity_note">Ємність — це оцінка за лічильником заряду. Вона з\'являється, коли рівень заряду %1$d %% або більше. Здоров\'я — це оцінена ємність, поділена на номінальну.</string>
 
     <!-- Alerts -->
-    <string name="more_options">Інші дії</string>
     <string name="alerts">Сповіщення</string>
     <string name="alerts_channel">Сповіщення батареї</string>
     <string name="alert_level_title">Батарея заряджена на %1$d %%</string>
@@ -90,4 +90,8 @@
     <string name="max_power">Макс. потужність</string>
     <string name="max_temperature">Макс. температура</string>
     <string name="max_value">макс. %1$s</string>
+
+    <!-- Pages -->
+    <string name="page_meter">Заряд</string>
+    <string name="settings">Налаштування</string>
 </resources>

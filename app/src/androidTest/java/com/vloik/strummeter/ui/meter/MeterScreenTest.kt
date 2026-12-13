@@ -50,10 +50,10 @@ class MeterScreenTest {
         timestampMs = 0,
     )
 
-    private fun showScreen(state: MeterUiState, onMenuItemClick: (MeterMenuItem) -> Unit = {}) {
+    private fun showScreen(state: MeterUiState) {
         composeRule.setContent {
             StrumTheme(FlagTheme.UKRAINE) {
-                MeterScreen(state, onMenuItemClick)
+                MeterScreen(state)
             }
         }
     }
@@ -114,18 +114,5 @@ class MeterScreenTest {
 
         composeRule.onNodeWithText("\u2212900 mA").assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.status_discharging).uppercase()).assertIsDisplayed()
-    }
-
-    @Test
-    fun eachMenuItemCallsTheCallback() {
-        val clicked = mutableListOf<MeterMenuItem>()
-        showScreen(MeterUiState(latest = reading()), onMenuItemClick = { clicked += it })
-
-        MeterMenuItem.entries.forEach { item ->
-            composeRule.onNodeWithContentDescription(string(R.string.more_options)).performClick()
-            composeRule.onNodeWithText(string(item.label)).performClick()
-        }
-
-        assertEquals(MeterMenuItem.entries, clicked)
     }
 }

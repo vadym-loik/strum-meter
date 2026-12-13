@@ -16,7 +16,7 @@ The first release.
 ### Battery health
 
 - The health status, the estimated capacity, the charge cycles (Android 14+), and the battery technology.
-- Type the design capacity from the phone specifications to see the health in percent. A tap on the health card opens the input.
+- Type the design capacity from the phone specifications to see the health in percent. A tap on the health card opens the input. The input shows how to find the value, and five popular phones with their capacities.
 
 ### Alerts
 
@@ -28,9 +28,14 @@ The first release.
 - The charging sessions of the last 90 days: the levels, the duration, the charged mAh, and the maximum power.
 - Power and level graphs for each session.
 
+### Pages
+
+- Four pages: Charging, History, Battery, and Settings. Swipe left or right, or tap a dot at the top.
+- Back goes to the first page. A charging session opens on top of the history, and Back returns to the history.
+
 ### Languages and themes
 
-- English, Ukrainian, and French. Select the language in the app, or follow the phone language.
+- English, Ukrainian, and French. Select the language on the Settings page, or follow the phone language.
 - The neon colors come from the flag of the language.
 
 ### Known limits
