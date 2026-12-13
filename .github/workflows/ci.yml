@@ -1,0 +1,50 @@
+# Builds the app, runs the unit tests and Android lint.
+# The lint results go to the Security tab (code scanning), with the security checks of lint.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Least privilege: the jobs get only the permissions that they need.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, unit tests, lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # to upload the lint results to code scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Also checks that gradle-wrapper.jar is an official Gradle release.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic # open source (MIT) cache, not the proprietary "enhanced" cache
+
+      - name: Build, unit tests, and lint
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+
+      # Also after a lint failure, so the problems show in the Security tab.
+      # Pull requests from forks have no write permission, so they skip this step.
+      - name: Upload lint results to code scanning
+        if: >-
+          always() &&
+          hashFiles('app/build/reports/lint-results-debug.sarif') != '' &&
+          (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: app/build/reports/lint-results-debug.sarif
+          category: android-lint

@@ -1,0 +1,29 @@
+# Weekly pull requests for new versions. Security updates come at once, not weekly.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # One pull request for each group, not one for each library.
+    groups:
+      androidx:
+        patterns: ["androidx.*"]
+      build-tools:
+        patterns: ["com.android.*", "com.google.devtools.ksp*"]
+    ignore:
+      # CodeQL analyzes Kotlin only up to a version. A Kotlin update that CodeQL does not support
+      # stops the code scanning. So update the Kotlin minor and major versions by hand, after CodeQL supports them.
+      - dependency-name: "org.jetbrains.kotlin*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]

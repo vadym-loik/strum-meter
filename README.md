@@ -1,5 +1,8 @@
 # Strum Meter
 
+[![CI](https://github.com/vadym-loik/strum-meter/actions/workflows/ci.yml/badge.svg)](https://github.com/vadym-loik/strum-meter/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/vadym-loik/strum-meter/actions/workflows/codeql.yml/badge.svg)](https://github.com/vadym-loik/strum-meter/actions/workflows/codeql.yml)
+
 **Strum Meter** is an Android app that shows how your phone charges, in real time.
 
 "Струм" (*strum*) is the Ukrainian word for "electric current". The app uses a neon style on a dark background. The neon colors come from the flag of the app language.
@@ -204,6 +207,21 @@ Android must report the current in microamps, with a positive value when the pho
 3. Add a flag to `FlagTheme`, and connect it to the language in `flagThemeFor()` in `ui/theme/FlagTheme.kt`.
 
 The build makes the Android 13+ language list automatically from the `values-xx` folders.
+
+## Security
+
+See [SECURITY.md](SECURITY.md): how to report a vulnerability, and which checks run on GitHub.
+
+- `.github/workflows/ci.yml`: build, unit tests, and Android lint. The lint results go to the Security tab.
+- `.github/workflows/codeql.yml`: CodeQL analysis of the Kotlin code, also each week.
+- `.github/workflows/dependency-submission.yml`: the full Gradle dependency graph for Dependabot alerts.
+- `.github/dependabot.yml`: weekly updates of the libraries and the GitHub Actions.
+
+All actions are pinned to a commit SHA, and each job gets only the permissions that it needs.
+
+**Kotlin updates:** CodeQL supports Kotlin only up to a version. Before a Kotlin update, check the
+[CodeQL changelog](https://github.com/github/codeql/blob/codeql-cli/latest/java/ql/lib/CHANGELOG.md).
+Dependabot does not suggest Kotlin minor updates for this reason.
 
 ## License
 
