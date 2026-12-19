@@ -2,6 +2,9 @@
 <resources>
     <string name="waiting_for_data">Читаю дані батареї…</string>
     <string name="power">Потужність</string>
+    <!-- Labels below the live graph: "−60 s", "−30 s", "now". -->
+    <string name="graph_seconds_ago">−%d с</string>
+    <string name="graph_now">зараз</string>
     <string name="power_last_minute">Потужність, остання хвилина</string>
     <string name="current">Струм</string>
     <string name="voltage">Напруга</string>

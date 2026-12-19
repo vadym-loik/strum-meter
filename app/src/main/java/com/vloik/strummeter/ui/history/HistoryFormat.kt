@@ -13,6 +13,12 @@ fun formatDateTime(timestampMs: Long): String =
         .withLocale(Locale.getDefault())
         .format(Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault()))
 
+/** For example "14:05" or "2:05 PM", in the format of the phone language. */
+fun formatTime(timestampMs: Long): String =
+    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        .withLocale(Locale.getDefault())
+        .format(Instant.ofEpochMilli(timestampMs).atZone(ZoneId.systemDefault()))
+
 /** For example "23 % → 80 %". */
 fun formatLevels(startPercent: Float, endPercent: Float): String = "%.0f %% → %.0f %%".format(startPercent, endPercent)
 

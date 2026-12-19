@@ -34,6 +34,11 @@ import com.vloik.strummeter.data.ChargeStatus
 import com.vloik.strummeter.data.ChargeTimes
 import com.vloik.strummeter.data.PowerSource
 import com.vloik.strummeter.ui.components.NeonCard
+import com.vloik.strummeter.ui.components.NeonGraph
+import com.vloik.strummeter.ui.components.axisTicks
+import com.vloik.strummeter.ui.components.formatAxisValue
+import com.vloik.strummeter.ui.components.niceAxisMax
+import com.vloik.strummeter.ui.components.recentValuePoints
 import com.vloik.strummeter.ui.components.durationText
 import com.vloik.strummeter.ui.components.StatCard
 import com.vloik.strummeter.ui.theme.FlagTheme
@@ -184,9 +189,16 @@ private fun PowerGauge(reading: BatteryReading, modifier: Modifier = Modifier) {
 private fun PowerGraphCard(powerHistory: List<Float>, modifier: Modifier) {
     NeonCard(modifier = modifier) {
         Text(stringResource(R.string.power_last_minute), color = TextMuted, style = MaterialTheme.typography.labelMedium)
-        LiveGraph(
-            values = powerHistory,
-            capacity = HISTORY_SIZE,
+        val axisMax = niceAxisMax(powerHistory.maxOrNull() ?: 0f)
+        NeonGraph(
+            points = recentValuePoints(powerHistory, HISTORY_SIZE),
+            yMax = axisMax,
+            yLabels = axisTicks(axisMax).map { formatAxisValue(it, "W") },
+            xLabels = listOf(
+                stringResource(R.string.graph_seconds_ago, HISTORY_SIZE),
+                stringResource(R.string.graph_seconds_ago, HISTORY_SIZE / 2),
+                stringResource(R.string.graph_now),
+            ),
             modifier = Modifier.fillMaxSize().padding(top = 12.dp),
         )
     }

@@ -153,6 +153,8 @@ app/src/main/java/com/vloik/strummeter/
     │   ├── ScreenHeader.kt          Back arrow and title of a second-level screen.
     │   ├── SwitchCard.kt            A card with a label and a switch.
     │   ├── PageIndicator.kt         The dots that show the current page.
+    │   ├── NeonGraph.kt             Neon line graph with grid lines and labels.
+    │   ├── GraphScale.kt            The scale of a graph: nice maximum, ticks, labels, point positions.
     │   └── DurationText.kt          Formats a time, for example "1 h 10 min".
     ├── theme/
     │   ├── FlagTheme.kt             Flag colors, and the flag for each language.
@@ -161,7 +163,6 @@ app/src/main/java/com/vloik/strummeter/
     │   ├── MeterViewModel.kt        Keeps the latest reading and the graph history.
     │   ├── MeterScreen.kt           Screen layout.
     │   ├── NeonGauge.kt             Round neon gauge.
-    │   ├── LiveGraph.kt             Neon line graph.
     │   └── CurrentFormat.kt         Formats the current with a sign.
     ├── health/                      The battery health screen.
     │   ├── HealthViewModel.kt       Combines the health data and the design capacity.

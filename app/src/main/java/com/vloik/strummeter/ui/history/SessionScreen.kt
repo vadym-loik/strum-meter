@@ -24,11 +24,16 @@ import com.vloik.strummeter.R
 import com.vloik.strummeter.data.history.HistorySample
 import com.vloik.strummeter.data.history.SessionDetail
 import com.vloik.strummeter.data.history.summarize
+import com.vloik.strummeter.ui.components.GraphPoint
 import com.vloik.strummeter.ui.components.NeonCard
+import com.vloik.strummeter.ui.components.NeonGraph
+import com.vloik.strummeter.ui.components.axisTicks
+import com.vloik.strummeter.ui.components.formatAxisValue
+import com.vloik.strummeter.ui.components.niceAxisMax
+import com.vloik.strummeter.ui.components.timedPoints
 import com.vloik.strummeter.ui.components.ScreenHeader
 import com.vloik.strummeter.ui.components.StatCard
 import com.vloik.strummeter.ui.components.durationText
-import com.vloik.strummeter.ui.meter.LiveGraph
 import com.vloik.strummeter.ui.theme.FlagTheme
 import com.vloik.strummeter.ui.theme.NightBackground
 import com.vloik.strummeter.ui.theme.StrumTheme
@@ -72,8 +77,23 @@ private fun SessionContent(detail: SessionDetail) {
         StatCard(stringResource(R.string.max_power), formatPower(summary.maxPowerW), flag.primary, it)
     }
     StatCard(stringResource(R.string.max_temperature), formatTemperature(summary.maxTemperatureC), flag.primary)
-    GraphCard(stringResource(R.string.power), detail.samples.map { it.powerW })
-    GraphCard(stringResource(R.string.level), detail.samples.map { it.levelPercent })
+    val times = detail.samples.map { it.timestampMs }
+    val powerMax = niceAxisMax(summary.maxPowerW)
+    GraphCard(
+        label = stringResource(R.string.power),
+        points = timedPoints(times, detail.samples.map { it.powerW }),
+        yMax = powerMax,
+        yLabels = axisTicks(powerMax).map { formatAxisValue(it, "W") },
+        xLabels = timeLabels(summary.startMs, summary.endMs),
+    )
+    // The level always uses the full scale, so the graph shows the real level, not only its change.
+    GraphCard(
+        label = stringResource(R.string.level),
+        points = timedPoints(times, detail.samples.map { it.levelPercent }),
+        yMax = 100f,
+        yLabels = axisTicks(100f).map { formatAxisValue(it, "%") },
+        xLabels = timeLabels(summary.startMs, summary.endMs),
+    )
 }
 
 /** Two cards with the same height. [content] gets the modifier for each card. */
@@ -84,15 +104,24 @@ private fun CardRow(content: @Composable (Modifier) -> Unit) {
     }
 }
 
-/** The samples come about every 2 minutes, so the graph shows one point for each sample. */
+/**
+ * The start, the middle, and the end of the session, as clock times.
+ * A short session can give the same time two times, for example "7:51" in the middle and at the end.
+ * Then only the different times stay, so the graph shows the start and the end.
+ */
+private fun timeLabels(startMs: Long, endMs: Long): List<String> =
+    listOf(startMs, (startMs + endMs) / 2, endMs).map(::formatTime).distinct()
+
+/** The points are at their real time, so the time labels below the graph are correct. */
 @Composable
-private fun GraphCard(label: String, values: List<Float>) {
+private fun GraphCard(label: String, points: List<GraphPoint>, yMax: Float, yLabels: List<String>, xLabels: List<String>) {
     NeonCard {
         Text(label, color = TextMuted, style = MaterialTheme.typography.labelMedium)
-        LiveGraph(
-            values = values,
-            // LiveGraph needs a capacity of 2 or more.
-            capacity = values.size.coerceAtLeast(2),
+        NeonGraph(
+            points = points,
+            yMax = yMax,
+            yLabels = yLabels,
+            xLabels = xLabels,
             modifier = Modifier.fillMaxWidth().height(GraphHeight).padding(top = 12.dp),
         )
     }
