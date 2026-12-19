@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- The graphs have a scale: grid lines with values (for example 0 W, 10 W, 20 W) and time labels
+  ("−60 s", "−30 s", "now" on the charging page; the clock times in a session).
+- The level graph of a session always goes from 0 % to 100 %.
+- The points of a session graph are at their real time.
+
 ## 1.0.0
 
 The first release.
